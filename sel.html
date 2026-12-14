@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!--
+  sel.html — Página de "Sistemas de ecuaciones lineales".
+  Qué tiene: la explicación (situación de Sistemas, método y decisión), el
+  formulario de datos y parámetros, el resultado destacado, el gráfico paso a
+  paso y la tabla de iteraciones. La lógica es la común de js/unidad.js (que
+  lee data-operacion del body); el cálculo lo hace el motor en Python
+  (py/ui/unidad_sel.py y py/motor/sel.py). Los elementos con data-metodos se
+  ven solo con esos métodos elegidos.
+  El ejemplo es una red de servidores (valores
+  ilustrativos): A = I − Pᵀ, b = e y las capacidades de los cinco nodos.
+-->
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <!-- La misma política que index.html (la controla tests/test_sitio.py). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistemas de ecuaciones lineales — Simulador de Métodos Numéricos</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/unidades.css">
+  <script src="js/mathjax-config.js"></script>
+  <script defer src="js/vendor/mathjax/tex-chtml.js"></script>
+  <script type="module" src="js/unidad.js"></script>
+</head>
+<body class="unidad-sel" data-operacion="sel">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header>
+    <p class="marca">Simulador de Métodos Numéricos</p>
+  </header>
+  <nav aria-label="Secciones">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="enl.html">Ecuaciones no lineales</a></li>
+      <li><a href="sel.html" aria-current="page">Sistemas lineales</a></li>
+      <li><a href="interpolacion.html">Interpolación</a></li>
+      <li><a href="dif_int.html">Derivadas e integrales</a></li>
+      <li><a href="edo.html">EDO</a></li>
+    </ul>
+  </nav>
+  <main id="contenido" tabindex="-1">
+    <div class="unidad-encabezado">
+      <h1>Sistemas de ecuaciones lineales</h1>
+      <p class="unidad-problema"><span class="rotulo">Problema.</span> <em>Flujo de peticiones en una red de servidores.</em> Cuántas peticiones por segundo procesa cada nodo del sistema de inscripción a materias en el pico, y cuál se satura primero.</p>
+      <p class="unidad-metodos"><span class="rotulo">Métodos.</span> Eliminación gaussiana con pivoteo parcial, Jacobi, Gauss-Seidel y SOR.</p>
+    </div>
+
+    <section class="explicacion" aria-label="Explicación">
+      <div>
+        <h2>La situación</h2>
+        <p>El día que abre la inscripción, todos los alumnos entran a la vez. El sistema tiene cinco nodos: <strong>1</strong> el balanceador, <strong>2</strong> y <strong>3</strong> dos servidores de aplicación, <strong>4</strong> la caché y <strong>5</strong> la base de datos. Hay realimentación: los pedidos lentos se reintentan, y de lo que resuelve la base, el 60 % sale como respuesta y el 40 % vuelve a los servidores para que armen la respuesta.</p>
+        <p>Cada nodo procesa lo que le llega de afuera más lo que le mandan los otros: \(x_i = e_i + \sum_j p_{ji}\,x_j\), donde \(p_{ji}\) es la fracción de lo que procesa el nodo \(j\) que va al \(i\). En forma matricial, con \(P = [p_{ij}]\), queda \((I - P^T)\,x = e\): el sistema \(Ax = b\) del ejemplo, con \(A = I - P^T\) y \(b = e\) en peticiones/s. Son datos de ejemplo, no mediciones de un sistema real.</p>
+      </div>
+      <div>
+        <h2>El método</h2>
+        <div data-metodos="gauss">
+          <p><strong>Eliminación gaussiana con pivoteo parcial.</strong> En la etapa \(k\), el pivote es el elemento de mayor magnitud de la columna \(k\) desde la diagonal hacia abajo, \(\max_{k \le i \le n} |a_{ik}^{(k)}|\), con \(a_{ij}^{(k)}\) los coeficientes al empezar la etapa \(k\). Si está en la fila \(p\), se intercambian \(E_k \leftrightarrow E_p\). Después se anula la columna debajo del pivote: \(E_i - m_{ik}E_k \to E_i\), con \(m_{ik} = a_{ik}^{(k)}/a_{kk}^{(k)}\).</p>
+          <p>Se pivotea porque un pivote chico multiplica los errores de redondeo. Con cuatro dígitos y sin pivotear, el sistema \(0{,}003000\,x_1 + 59{,}14\,x_2 = 59{,}17\), \(5{,}291\,x_1 - 6{,}130\,x_2 = 46{,}78\) da \(x_2 = 1{,}001\), con un error de 0,001; al despejar \(x_1\), ese error se multiplica por \(59{,}14/0{,}003000 \approx 20000\) y sale \(x_1 = -10{,}00\) en lugar de \(10{,}00\).</p>
+          <p>Al final, la sustitución hacia atrás despeja de \(x_n\) a \(x_1\) con los coeficientes del sistema triangular que quedó: \(x_i = \dfrac{b_i - \sum_{j &gt; i} a_{ij}x_j}{a_{ii}}\). Cada operación de fila es un paso del gráfico.</p>
+          <p class="ayuda">Diapositivas de métodos directos: el pivote chico, pp. 7 a 13, y el pivoteo parcial, p. 14.</p>
+        </div>
+        <div data-metodos="jacobi">
+          <p><strong>Jacobi.</strong> \(x_i^{(k)} = \dfrac{b_i - \sum_{j \ne i} a_{ij}\,x_j^{(k-1)}}{a_{ii}}\): cada nodo recalcula su carga con lo que los demás le mandaban en la ronda anterior.</p>
+          <p>En forma matricial, con \(A = D - L - U\) (\(D\) la diagonal; \(-L\) y \(-U\), las partes estrictamente triangulares inferior y superior), queda \(x^{(k)} = T_j\,x^{(k-1)} + c_j\), con \(T_j = D^{-1}(L + U)\) y \(c_j = D^{-1}b\).</p>
+          <p class="ayuda">Diapositivas de métodos iterativos, pp. 11 a 13.</p>
+        </div>
+        <div data-metodos="gauss_seidel">
+          <p><strong>Gauss-Seidel.</strong> \(x_i^{(k)} = \dfrac{b_i - \sum_{j &lt; i} a_{ij}\,x_j^{(k)} - \sum_{j &gt; i} a_{ij}\,x_j^{(k-1)}}{a_{ii}}\): usa los \(x_j^{(k)}\) ya calculados en la misma iteración, que probablemente sean mejores aproximaciones. En general acelera respecto de Jacobi, pero no siempre.</p>
+          <p>En forma matricial, con \(A = D - L - U\), queda \(x^{(k)} = T_g\,x^{(k-1)} + c_g\), con \(T_g = (D - L)^{-1}U\) y \(c_g = (D - L)^{-1}b\).</p>
+          <p class="ayuda">Diapositivas de métodos iterativos, pp. 14 a 16.</p>
+        </div>
+        <div data-metodos="sor">
+          <p><strong>SOR.</strong> \(x_i^{(k)} = (1 - \omega)\,x_i^{(k-1)} + \dfrac{\omega}{a_{ii}}\left(b_i - \sum_{j &lt; i} a_{ij}\,x_j^{(k)} - \sum_{j &gt; i} a_{ij}\,x_j^{(k-1)}\right)\), con \(0 < \omega < 2\). Con \(\omega = 1\) es Gauss-Seidel.</p>
+          <p>A estos métodos se los llama de relajación. Con \(0 < \omega < 1\) (subrelajación) pueden servir para que converjan algunos sistemas que con Gauss-Seidel no convergen; con \(\omega > 1\) (sobrerrelajación, SOR) sirven para acelerar la convergencia de sistemas que con Gauss-Seidel ya convergen. Que acelere depende de \(\omega\): en el ejemplo, \(\omega = 1{,}1\) tarda 12 iteraciones, una más que Gauss-Seidel; probá \(\omega = 1{,}03\), que tarda 8.</p>
+          <p>En forma matricial, \(x^{(k)} = T_\omega\,x^{(k-1)} + c_\omega\), con \(T_\omega = (D - \omega L)^{-1}[(1 - \omega)D + \omega U]\) y \(c_\omega = \omega\,(D - \omega L)^{-1}b\).</p>
+          <p class="ayuda">Diapositivas de métodos iterativos, pp. 25 a 29.</p>
+        </div>
+        <div data-metodos="jacobi gauss_seidel sor">
+          <p>Necesita \(a_{ii} \ne 0\) en cada fila (que exista \(D^{-1}\)). Empieza en \(x^{(0)}\) (si dejás el campo vacío, \(x^{(0)} = 0\)) y corta cuando \(\lVert x^{(k)} - x^{(k-1)} \rVert_\infty < \text{EMA}\) (o \(\le\)), con \(\lVert v \rVert_\infty = \max_i |v_i|\) (la columna Error), o al llegar al máximo de iteraciones. EMA es el error máximo admisible.</p>
+          <p><strong>Convergencia.</strong> Para cualquier \(x^{(0)}\), la sucesión \(x^{(k)} = Tx^{(k-1)} + c\) converge a la solución única de \(x = Tx + c\) si y solo si \(\rho(T) < 1\) (el radio espectral de \(T\)). La página no calcula \(\rho(T)\): las condiciones de abajo son suficientes, no necesarias.</p>
+          <p class="ayuda">Diapositivas de métodos iterativos, p. 13 (\(a_{ii} \ne 0\)) y p. 17 (\(\rho(T) &lt; 1\)).</p>
+        </div>
+        <div data-metodos="jacobi gauss_seidel">
+          <p>\(A\) es estrictamente diagonal dominante si \(|a_{ii}| > \sum_{j \ne i} |a_{ij}|\) en cada fila. Si lo es, Jacobi y Gauss-Seidel convergen a la solución única con cualquier \(x^{(0)}\). Si no lo es, la página avisa, y pueden converger igual.</p>
+          <p class="ayuda">Diapositivas de métodos iterativos, pp. 18 y 19.</p>
+        </div>
+        <div data-metodos="sor">
+          <p><strong>Teorema de Ostrowski-Reich:</strong> si \(A\) es definida positiva y \(0 < \omega < 2\), SOR converge con cualquier \(x^{(0)}\). Definida positiva quiere decir simétrica y con \(x^TAx &gt; 0\) para todo \(x \ne 0\) (así la define el libro de Burden y Faires; la diapositiva no la define). La \(A\) del ejemplo no es simétrica, así que el teorema no se aplica. Que una matriz sea estrictamente diagonal dominante no alcanza: \(B = \begin{pmatrix} 1 & 0{,}5 \\ -0{,}5 & 1 \end{pmatrix}\) lo es, y con \(\omega = 1{,}5\) SOR diverge (\(\rho(T_\omega) \approx 1{,}38\)). El \(\omega\) óptimo de la diapositiva, \(2/\left(1 + \sqrt{1 - \rho(T_j)^2}\right)\), está asegurado cuando \(A\) es definida positiva y tridiagonal. La \(A\) del ejemplo no lo es: ahí la fórmula da \(\omega \approx 1{,}058\), que tarda 10 iteraciones, más que \(\omega = 1{,}03\).</p>
+          <p class="ayuda">Diapositivas de métodos iterativos, p. 30.</p>
+        </div>
+        <div data-metodos="jacobi gauss_seidel sor">
+          <p>Al cortar, la página calcula el vector residual \(r = b - Ax^{(k)}\) (diapositivas de métodos iterativos, p. 20). Como \(r = A(x - x^{(k)})\), con \(x\) la solución, la distancia de \(x^{(k)}\) a \(x\) es por lo menos \(\lVert r \rVert_\infty / \lVert A \rVert_\infty\): si esa cota pasa el EMA, la página avisa que \(x^{(k)}\) no es la solución. Un residuo chico no asegura lo contrario: con una matriz casi singular, el error puede ser mucho mayor. También avisa si la diferencia entre iteraciones crece.</p>
+        </div>
+      </div>
+      <div class="recuadro">
+        <h2>Qué se decide</h2>
+        <p>La utilización de cada nodo es \(u_i = x_i / C_i\), con \(C_i\) su capacidad: hasta el 80 % está holgado, entre el 80 % y el 100 % está cerca del límite, y desde el 100 % se satura. Solo se decide si el sistema es el de una red: si \(A\) no lo es (una \(p_{ij}\) negativa, o un nodo que deriva más del 100 % de lo que procesa) o alguna llegada es negativa, la página lo dice y no decide.</p>
+        <p>En el ejemplo, la caché acierta el 60 % y la base de datos recibe unas 205 peticiones/s con capacidad 180: se satura. ¿Hay que comprar otra base? Probá cambiar el −0,4 de la última fila de \(A\) (los fallos de la caché) por −0,2, una caché que acierta el 80 %: la base baja al 55 % y alcanza con mejorar la caché.</p>
+      </div>
+    </section>
+
+    <div class="disposicion">
+      <section class="panel" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos">Datos</h2>
+        <form id="datos" class="formulario-unidad" novalidate>
+        <div class="campo-unidad">
+          <label for="campo-metodo">Método</label>
+          <select id="campo-metodo" name="metodo">
+            <option value="gauss">Eliminación gaussiana con pivoteo parcial</option>
+            <option value="jacobi" selected>Jacobi</option>
+            <option value="gauss_seidel">Gauss-Seidel</option>
+            <option value="sor">SOR (sobrerrelajación)</option>
+          </select>
+        </div>
+        <div class="campo-unidad">
+          <label for="campo-separador">Separador decimal</label>
+          <select id="campo-separador" name="separador">
+            <option value=",">Coma (1,5)</option>
+            <option value=".">Punto (1.5)</option>
+          </select>
+        </div>
+        <div class="campo-unidad">
+          <label for="campo-A">Matriz A</label>
+          <textarea id="campo-A" name="A" rows="5" spellcheck="false" autocomplete="off">1 -0,05 -0,05 0 0
+-0,6 1 0 0 -0,2
+-0,4 0 1 0 -0,2
+0 -0,45 -0,45 1 0
+0 0 0 -0,4 1</textarea>
+          <p class="ayuda">Una fila por renglón, con los coeficientes separados por espacios o «;». En el ejemplo es \(A = I - P^T\), la matriz de la red. Hasta 50 ecuaciones.</p>
+        </div>
+        <div class="campo-unidad">
+          <label for="campo-b">Vector b</label>
+          <textarea id="campo-b" name="b" rows="1" spellcheck="false" autocomplete="off">1000 0 0 0 0</textarea>
+          <p class="ayuda">Las peticiones/s que llegan de afuera a cada nodo: los alumnos entran por el balanceador.</p>
+        </div>
+        <div class="campo-unidad" data-metodos="jacobi gauss_seidel sor">
+          <label for="campo-x0">x⁽⁰⁾ (opcional)</label>
+          <textarea id="campo-x0" name="x0" rows="1" spellcheck="false" autocomplete="off"></textarea>
+          <p class="ayuda">Si lo dejás vacío, se usa \(x^{(0)} = 0\).</p>
+        </div>
+        <div class="campo-unidad" data-metodos="sor">
+          <label for="campo-omega">ω</label>
+          <input id="campo-omega" name="omega" type="text" value="1,1" inputmode="decimal" autocomplete="off">
+          <p class="ayuda">Entre 0 y 2, sin incluirlos.</p>
+        </div>
+        <div class="fila-de-campos" data-metodos="jacobi gauss_seidel sor">
+          <div class="campo-unidad">
+            <label for="campo-ema">EMA (error máximo admisible)</label>
+            <input id="campo-ema" name="ema" type="text" value="0,000001" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo-unidad">
+            <label for="campo-maximo">Máximo de iteraciones</label>
+            <input id="campo-maximo" name="maximo" type="text" value="40" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+        <div class="campo-unidad" data-metodos="jacobi gauss_seidel sor">
+          <label for="campo-comparacion">Criterio de corte</label>
+          <select id="campo-comparacion" name="comparacion">
+            <option value="&lt;">‖x⁽ᵏ⁾ − x⁽ᵏ⁻¹⁾‖∞ &lt; EMA</option>
+            <option value="≤">‖x⁽ᵏ⁾ − x⁽ᵏ⁻¹⁾‖∞ ≤ EMA</option>
+          </select>
+        </div>
+        <div class="campo-unidad">
+          <label for="campo-capacidades">Capacidad de cada nodo, Cᵢ (opcional)</label>
+          <textarea id="campo-capacidades" name="capacidades" rows="1" spellcheck="false" autocomplete="off">3000 900 700 1500 180</textarea>
+          <p class="ayuda">En peticiones/s. Solo para la decisión: no entran en el método, sirven para el uso uᵢ = xᵢ/Cᵢ de cada nodo. Si lo dejás vacío, la página no decide.</p>
+        </div>
+        <div class="campo-unidad">
+          <label for="campo-nombres">Nombre de cada nodo (opcional)</label>
+          <textarea id="campo-nombres" name="nombres" rows="2" spellcheck="false" autocomplete="off">balanceador; servidor A; servidor B; caché; base de datos</textarea>
+          <p class="ayuda">Separados por «;», en el orden de las ecuaciones. Solo para mostrar: van en el gráfico y en la decisión.</p>
+        </div>
+        <div class="botonera">
+          <button type="submit" id="boton-calcular" class="boton-principal">Calcular</button>
+          <button type="reset">Volver al ejemplo</button>
+        </div>
+        </form>
+      </section>
+
+      <div>
+        <!-- Estado del motor y del cálculo en curso (avance y cancelar). -->
+        <div id="ocupado" class="ocupado" hidden>
+          <p id="ocupado-texto"></p>
+          <progress id="avance" aria-labelledby="ocupado-texto"></progress>
+          <button type="button" id="boton-cancelar">Cancelar</button>
+        </div>
+        <p id="estado" role="status" aria-live="polite"></p>
+        <ul id="problemas" class="problemas" hidden></ul>
+
+        <div id="resultados" hidden>
+          <section id="destacado" class="destacado" aria-label="Resultado" hidden></section>
+          <p id="decision" class="decision" hidden></p>
+          <section class="panel" aria-labelledby="titulo-grafico">
+            <h2 id="titulo-grafico">Gráfico paso a paso</h2>
+            <div id="grafico"></div>
+            <div id="controles" class="controles" hidden>
+              <button type="button" id="paso-inicio">⏮ Inicio</button>
+              <button type="button" id="paso-anterior">◀ Anterior</button>
+              <button type="button" id="paso-reproducir">Reproducir</button>
+              <button type="button" id="paso-siguiente">Siguiente ▶</button>
+              <button type="button" id="paso-final">Final ⏭</button>
+            </div>
+            <p id="paso-texto" class="paso-texto"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <section aria-labelledby="titulo-tabla">
+      <h2 id="titulo-tabla">Tabla de iteraciones</h2>
+      <p class="ayuda" data-metodos="gauss">Con Gauss, una fila por operación: la matriz inicial, cada intercambio y cada eliminación con la fila que queda, y la sustitución hacia atrás con el valor de cada xᵢ.</p>
+      <div class="tabla-iteraciones" tabindex="0" role="region" aria-labelledby="titulo-tabla">
+        <table id="tabla"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Hecho con Pyodide. Todo se calcula en tu navegador, en doble precisión, sin redondear los valores intermedios: el redondeo es solo para mostrar.</p>
+  </footer>
+</body>
+</html>

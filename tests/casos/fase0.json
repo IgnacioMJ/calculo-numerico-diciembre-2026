@@ -1,0 +1,165 @@
+{
+ "descripcion": "Casos del motor: lectura de números e intérprete de funciones. Las entradas son los textos del usuario, como los datos de un pedido de la página: también x, que se lee con el mismo separador. Cubren los ítems de las listas cerradas de motor/resultado.py. Los valores esperados salen de las reglas de lectura y de CPython; los doubles van como patrón de 64 bits en hexadecimal. Ninguno usa funciones inexactas salvo para el motivo, que tiene que coincidir siempre.",
+ "casos": [
+  {
+   "nombre": "lectura_leido_como_cero",
+   "descripcion": "1e-400 es distinto de 0 pero se lee como 0: aviso (3.4).",
+   "cubre": [["advertencias", "número distinto de 0 leído como 0", ""]],
+   "operacion": "leer_numero",
+   "entradas": {"texto": "1e-400", "separador": "."},
+   "esperado": {"valor": "0000000000000000", "error": null, "avisos": ["número distinto de 0 leído como 0"]}
+  },
+  {
+   "nombre": "lectura_subnormal",
+   "descripcion": "1e-310 se lee como subnormal, con menos precisión. Bits de float('1e-310') de CPython.",
+   "cubre": [["advertencias", "número leído como subnormal (con menos precisión)", ""]],
+   "operacion": "leer_numero",
+   "entradas": {"texto": "1e-310", "separador": "."},
+   "esperado": {"valor": "000012688b70e62b", "error": null, "avisos": ["número leído como subnormal (con menos precisión)"]}
+  },
+  {
+   "nombre": "lectura_bordes_quitados",
+   "descripcion": "\"12\\n\" se lee como 12 con el aviso de bordes (2.2).",
+   "cubre": [["advertencias", "espacios de los bordes quitados", ""]],
+   "operacion": "leer_numero",
+   "entradas": {"texto": "12\n", "separador": "."},
+   "esperado": {"valor": "4028000000000000", "error": null, "avisos": ["espacios de los bordes quitados"]}
+  },
+  {
+   "nombre": "lectura_espacio_duro",
+   "descripcion": "Espacio duro U+00A0 al principio: número no válido (2.2).",
+   "cubre": [["error_validacion", "número no válido", ""]],
+   "operacion": "leer_numero",
+   "entradas": {"texto": " 12", "separador": "."},
+   "esperado": {"valor": null, "error": "número no válido", "avisos": []}
+  },
+  {
+   "nombre": "lectura_cifras_ancho_completo",
+   "descripcion": "Cifras de ancho completo: float() de CPython las acepta, el sitio no (2.2).",
+   "cubre": [],
+   "operacion": "leer_numero",
+   "entradas": {"texto": "１２", "separador": "."},
+   "esperado": {"valor": null, "error": "número no válido", "avisos": []}
+  },
+  {
+   "nombre": "lectura_cifras_matematicas",
+   "descripcion": "Cifras matemáticas fuera del plano básico (U+1D7CF U+1D7D0): número no válido (2.2).",
+   "cubre": [],
+   "operacion": "leer_numero",
+   "entradas": {"texto": "𝟏𝟐", "separador": "."},
+   "esperado": {"valor": null, "error": "número no válido", "avisos": []}
+  },
+  {
+   "nombre": "lectura_no_finito",
+   "descripcion": "1e400 no es finito: número no válido (3.4).",
+   "cubre": [],
+   "operacion": "leer_numero",
+   "entradas": {"texto": "1e400", "separador": "."},
+   "esperado": {"valor": null, "error": "número no válido", "avisos": []}
+  },
+  {
+   "nombre": "lectura_menos_cero_con_coma",
+   "descripcion": "\"-0,0\" con coma decimal da −0,0, con el signo y sin aviso, como \"-0.0\" en CPython.",
+   "cubre": [],
+   "operacion": "leer_numero",
+   "entradas": {"texto": "-0,0", "separador": ","},
+   "esperado": {"valor": "8000000000000000", "error": null, "avisos": []}
+  },
+  {
+   "nombre": "lectura_1_8e308_con_coma",
+   "descripcion": "\"1,8e308\" con coma decimal: el redondeo da 2**1024 o más, así que no es finito y es número no válido, como float(\"1.8e308\") = inf en CPython.",
+   "cubre": [],
+   "operacion": "leer_numero",
+   "entradas": {"texto": "1,8e308", "separador": ","},
+   "esperado": {"valor": null, "error": "número no válido", "avisos": []}
+  },
+  {
+   "nombre": "lectura_mas_de_1000_caracteres",
+   "descripcion": "Un número de 1001 caracteres: parámetro fuera de rango (tope de 2.4).",
+   "cubre": [["error_validacion", "parámetro fuera de rango", "largo de expresiones y números"]],
+   "operacion": "leer_numero",
+   "entradas": {"partes": [["1", 1001]], "separador": "."},
+   "esperado": {"valor": null, "error": "parámetro fuera de rango", "avisos": []}
+  },
+  {
+   "nombre": "expresion_multiplicacion_implicita",
+   "descripcion": "\"2x\": expresión no válida, con la sugerencia 2*x (3.8).",
+   "cubre": [["error_validacion", "expresión no válida", ""]],
+   "operacion": "evaluar_expresion",
+   "entradas": {"texto": "2x", "separador": ",", "x": "0"},
+   "esperado": {"error": "expresión no válida", "valor": null, "motivo": null}
+  },
+  {
+   "nombre": "expresion_punto_y_coma",
+   "descripcion": "\";\" (separador de argumentos de Excel): expresión no válida.",
+   "cubre": [],
+   "operacion": "evaluar_expresion",
+   "entradas": {"texto": "max(1;2)", "separador": ",", "x": "0"},
+   "esperado": {"error": "expresión no válida", "valor": null, "motivo": null}
+  },
+  {
+   "nombre": "expresion_anidamiento_51",
+   "descripcion": "51 paréntesis anidados: un nivel de más, expresión no válida (3.8).",
+   "cubre": [],
+   "operacion": "evaluar_expresion",
+   "entradas": {"partes": [["(", 51], ["x", 1], [")", 51]], "separador": ",", "x": "2"},
+   "esperado": {"error": "expresión no válida", "valor": null, "motivo": null}
+  },
+  {
+   "nombre": "expresion_anidamiento_50",
+   "descripcion": "50 paréntesis anidados: el máximo, se evalúa (x = 2 da 2).",
+   "cubre": [],
+   "operacion": "evaluar_expresion",
+   "entradas": {"partes": [["(", 50], ["x", 1], [")", 50]], "separador": ",", "x": "2"},
+   "esperado": {"error": null, "valor": "4000000000000000", "motivo": null, "advertencias": []}
+  },
+  {
+   "nombre": "expresion_mas_de_1000_caracteres",
+   "descripcion": "Una expresión de 1001 caracteres: parámetro fuera de rango (tope de 2.4).",
+   "cubre": [],
+   "operacion": "evaluar_expresion",
+   "entradas": {"partes": [["x+", 500], ["x", 1]], "separador": ",", "x": "0"},
+   "esperado": {"error": "parámetro fuera de rango", "valor": null, "motivo": null}
+  },
+  {
+   "nombre": "dominio_base_negativa",
+   "descripcion": "(−8)^(1/3): fuera del dominio (en CPython sería un complejo, 2.2).",
+   "cubre": [["motivo_corte", "fuera del dominio", "intérprete"]],
+   "operacion": "evaluar_expresion",
+   "entradas": {"texto": "(-8)^(1/3)", "separador": ",", "x": "0"},
+   "esperado": {"error": null, "valor": null, "motivo": "fuera del dominio"}
+  },
+  {
+   "nombre": "dominio_logaritmo_de_cero",
+   "descripcion": "ln(0): fuera del dominio.",
+   "cubre": [],
+   "operacion": "evaluar_expresion",
+   "entradas": {"texto": "ln(x)", "separador": ",", "x": "0"},
+   "esperado": {"error": null, "valor": null, "motivo": "fuera del dominio"}
+  },
+  {
+   "nombre": "desborde_exp_710",
+   "descripcion": "exp(710): desbordamiento en cualquier entorno (OverflowError en CPython, ValueError en MicroPython; lo decide el control posterior, 2.2).",
+   "cubre": [["motivo_corte", "desbordamiento o resultado no numérico", "intérprete"]],
+   "operacion": "evaluar_expresion",
+   "entradas": {"texto": "exp(710)", "separador": ",", "x": "0"},
+   "esperado": {"error": null, "valor": null, "motivo": "desbordamiento o resultado no numérico"}
+  },
+  {
+   "nombre": "desborde_potencia",
+   "descripcion": "9^9^9: desbordamiento (OverflowError en CPython, inf en MicroPython).",
+   "cubre": [],
+   "operacion": "evaluar_expresion",
+   "entradas": {"texto": "9^9^9", "separador": ",", "x": "0"},
+   "esperado": {"error": null, "valor": null, "motivo": "desbordamiento o resultado no numérico"}
+  },
+  {
+   "nombre": "cero_a_la_cero",
+   "descripcion": "x^0 con x = 0: 1 por convención, con la advertencia (2.4).",
+   "cubre": [["advertencias", "0^0 tomado como 1 por convención", ""]],
+   "operacion": "evaluar_expresion",
+   "entradas": {"texto": "x^0", "separador": ",", "x": "0"},
+   "esperado": {"error": null, "valor": "3ff0000000000000", "motivo": null, "advertencias": ["0^0 tomado como 1 por convención"]}
+  }
+ ]
+}

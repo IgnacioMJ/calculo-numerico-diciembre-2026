@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<!--
+  interpolacion.html — Página de "Interpolación y aproximación de funciones".
+  Qué tiene: la explicación (situación de Sistemas, método y decisión), el
+  formulario de datos y parámetros, el resultado destacado, el gráfico paso a
+  paso y la tabla. La lógica es la común de js/unidad.js (que lee
+  data-operacion del body); el cálculo lo hace el motor en Python
+  (py/ui/unidad_interpolacion.py). Los elementos con data-metodos se ven solo
+  con esos métodos elegidos.
+  Hay dos grupos de campos, cada uno con su ejemplo: Lagrange y Newton (x, y,
+  xe, umbral: el hueco en el monitoreo de CPU) y los ajustes por mínimos
+  cuadrados (x_ajuste, y_ajuste, pronostico, umbral_ajuste, plazo, grado: la
+  tendencia del tráfico). Los datos son valores ilustrativos.
+-->
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <!-- La misma política que index.html (la controla tests/test_sitio.py). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interpolación y aproximación de funciones — Simulador de Métodos Numéricos</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/unidades.css">
+  <script src="js/mathjax-config.js"></script>
+  <script defer src="js/vendor/mathjax/tex-chtml.js"></script>
+  <script type="module" src="js/unidad.js"></script>
+</head>
+<body class="unidad-interpolacion" data-operacion="interpolacion">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header>
+    <p class="marca">Simulador de Métodos Numéricos</p>
+  </header>
+  <nav aria-label="Secciones">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="enl.html">Ecuaciones no lineales</a></li>
+      <li><a href="sel.html">Sistemas lineales</a></li>
+      <li><a href="interpolacion.html" aria-current="page">Interpolación</a></li>
+      <li><a href="dif_int.html">Derivadas e integrales</a></li>
+      <li><a href="edo.html">EDO</a></li>
+    </ul>
+  </nav>
+  <main id="contenido" tabindex="-1">
+    <div class="unidad-encabezado">
+      <h1>Interpolación y aproximación de funciones</h1>
+      <p class="unidad-problema"><span class="rotulo">Problema.</span> <em>Huecos en el monitoreo y tendencia del tráfico.</em> Las muestras de CPU que se perdieron en un reinicio, y cuándo el tráfico del enlace a internet obliga a ampliarlo.</p>
+      <p class="unidad-metodos"><span class="rotulo">Métodos.</span> Polinomios de Lagrange y de Newton (diferencias divididas), y mínimos cuadrados lineal, polinomial, exponencial y potencial.</p>
+    </div>
+
+    <section class="explicacion" aria-label="Explicación">
+      <div>
+        <h2>La situación</h2>
+        <div data-metodos="lagrange newton">
+          <p>Un agente de monitoreo mide el uso de CPU de un servidor de base de datos cada 5 minutos. Se reinició a las 14:08 y se perdieron las muestras de las <strong>14:10 y las 14:15</strong>, justo cuando arrancaba un proceso por lotes.</p>
+          <p>Con las dos muestras de cada lado (14:00, 14:05, 14:20 y 14:25; \(x\) en minutos desde las 14:00) se arma el polinomio de grado 3 que pasa por ellas, y se estima la CPU en el hueco: \(x = 10\) y \(x = 15\).</p>
+        </div>
+        <div data-metodos="recta polinomio exponencial potencial">
+          <p>El enlace a internet de la empresa es de 1000 Mbps. Cuando el tráfico de subida (el percentil 95 del mes) pasa los <strong>800 Mbps</strong>, hay que ampliarlo, y el proveedor tarda <strong>3 meses</strong> en entregar.</p>
+          <p>Con los últimos 10 meses se busca la tendencia: no un polinomio que pase por todos los puntos (las mediciones tienen ruido), sino la curva que mejor ajusta, para pronosticar los meses 11 a 24.</p>
+        </div>
+      </div>
+      <div>
+        <h2>El método</h2>
+        <div data-metodos="lagrange">
+          <p><strong>Polinomio de Lagrange.</strong> \(P(x) = \sum_{i=0}^{n} f(x_i)\,L_i(x)\), con \(L_i(x) = \prod_{j=0,\ j \ne i}^{n} \dfrac{x - x_j}{x_i - x_j}\).</p>
+          <p>\(L_i\) vale 1 en \(x_i\) y 0 en los demás nodos. La tabla muestra, para cada nodo, el numerador \(\prod_{j \ne i}(x - x_j)\) y el denominador \(\prod_{j \ne i}(x_i - x_j)\) de \(L_i\), \(L_i(x)\) y el sumando \(f(x_i)\,L_i(x)\). También muestra el cociente \(f(x_i)/\prod_{j \ne i}(x_i - x_j)\): es el coeficiente que la planilla del TP5 usa en la hoja Lagrange, el que multiplica a \(\prod_{j \ne i}(x - x_j)\). Como control, \(\sum L_i(x) = 1\).</p>
+          <p class="ayuda">Diapositivas de la Unidad 5, p. 7.</p>
+        </div>
+        <div data-metodos="newton">
+          <p><strong>Polinomio de Newton (diferencias divididas).</strong> \(P_n(x) = a_0 + a_1 (x - x_0) + a_2 (x - x_0)(x - x_1) + \dots + a_n (x - x_0) \cdots (x - x_{n-1})\).</p>
+          <p>Los coeficientes son las diferencias divididas de la primera fila de la tabla, \(a_k = f[x_0, \dots, x_k]\), con \(f[x_i] = f(x_i)\) y \(f[x_i, \dots, x_{i+k}] = \dfrac{f[x_{i+1}, \dots, x_{i+k}] - f[x_i, \dots, x_{i+k-1}]}{x_{i+k} - x_i}\). Agregar un punto suma un término sin rehacer los anteriores.</p>
+          <p>Las diapositivas rotulan las columnas \(f[x_{i-1}, x_i]\), \(f[x_{i-2}, x_{i-1}, x_i]\), … y ponen los valores desde la fila 0. Acá se rotulan \(f[x_i, x_{i+1}]\), \(f[x_i, x_{i+1}, x_{i+2}]\), …, para que el rótulo diga qué nodos usa el valor de esa fila: los números son los mismos.</p>
+          <p class="ayuda">Diapositivas de la Unidad 5, p. 9, y de interpolación (2025), pp. 11, 13 y 15.</p>
+        </div>
+        <div data-metodos="lagrange newton">
+          <p>Lagrange y Newton escriben de dos formas el mismo polinomio: por \(n + 1\) puntos con \(x\) distintas pasa un único polinomio de grado \(\le n\) (Burden y Faires, Análisis numérico, capítulo 3; las diapositivas no lo enuncian).</p>
+          <p><strong>El error.</strong> Si \(f\) tiene derivada \(n + 1\) continua en un intervalo que contiene a \(x\) y a los nodos, \(f(x) = P(x) + \dfrac{f^{(n+1)}(\xi)}{(n+1)!} \prod_{i=0}^{n} (x - x_i)\), con \(\xi\) en ese intervalo. Con mediciones no se conoce \(f^{(n+1)}\), así que no da una cota. Sí muestra algo del producto \(\prod (x - x_i)\): vale 0 en cada nodo, crece en los huecos entre nodos (más cuanto más anchos son) y, fuera de los datos, crece cada vez más rápido. Por eso extrapolar no es confiable.</p>
+          <p><strong>Fenómeno de Runge.</strong> Con nodos equiespaciados y grado alto, el polinomio puede oscilar fuerte cerca de los extremos del intervalo: más nodos no siempre dan una mejor aproximación. Por eso se usan solo las muestras vecinas al hueco.</p>
+          <p class="ayuda">Diapositivas de la Unidad 5: el error, p. 7, y el fenómeno de Runge, pp. 11 a 15.</p>
+        </div>
+        <div data-metodos="recta polinomio exponencial potencial">
+          <p>Con \(m\) datos \((x_i, y_i)\), \(i = 1, \dots, m\). Se usa el cuadrado del error de cada dato para tener una función error diferenciable.</p>
+          <p class="ayuda">Diapositivas de la Unidad 5, pp. 18 a 30, y de mínimos cuadrados (2025), pp. 8 a 20.</p>
+        </div>
+        <div data-metodos="recta">
+          <p><strong>Mínimos cuadrados, caso lineal.</strong> Objetivo: \(\min \sum_{i=1}^{m} \left[y_i - (a_1 x_i + a_0)\right]^2\). Ecuaciones normales: \(a_0\, m + a_1 \sum_{i=1}^{m} x_i = \sum_{i=1}^{m} y_i\) y \(a_0 \sum_{i=1}^{m} x_i + a_1 \sum_{i=1}^{m} x_i^2 = \sum_{i=1}^{m} x_i y_i\).</p>
+          <p>Solución: \(a_1 = \dfrac{m \sum_{i=1}^{m} x_i y_i - \sum_{i=1}^{m} x_i \sum_{i=1}^{m} y_i}{D}\) y \(a_0 = \dfrac{\sum_{i=1}^{m} x_i^2 \sum_{i=1}^{m} y_i - \sum_{i=1}^{m} x_i y_i \sum_{i=1}^{m} x_i}{D}\), con \(D = m \sum_{i=1}^{m} x_i^2 - \left(\sum_{i=1}^{m} x_i\right)^2\).</p>
+        </div>
+        <div data-metodos="polinomio">
+          <p><strong>Mínimos cuadrados, caso polinomial.</strong> Objetivo: \(\min \sum_{i=1}^{m} \left[y_i - P_n(x_i)\right]^2\), con \(P_n(x) = a_0 + a_1 x + \dots + a_n x^n\) y \(n &lt; m - 1\).</p>
+          <p>Ecuaciones normales: \(\sum_{k=0}^{n} a_k \sum_{i=1}^{m} x_i^{\,j+k} = \sum_{i=1}^{m} y_i\, x_i^{\,j}\), para cada \(j = 0, 1, \dots, n\). El sistema se resuelve con eliminación gaussiana con pivoteo parcial.</p>
+        </div>
+        <div data-metodos="exponencial">
+          <p><strong>Mínimos cuadrados, caso exponencial</strong> \(\hat y = b\, e^{a x}\). Objetivo: \(\min \sum_{i=1}^{m} \left[y_i - b\, e^{a x_i}\right]^2\). Como en general no se puede obtener una solución exacta del sistema no lineal que dan sus ecuaciones normales, se linealiza el modelo: \(\ln \hat y = \ln b + a x\). Para tomar \(\ln y_i\) hace falta que cada \(y_i\) sea positivo.</p>
+          <p>Con los puntos \((x_i; \ln y_i)\) y el procedimiento del caso lineal se obtienen \(a\) y \(b' = \ln b\); luego \(b = e^{b'}\). Esa recta minimiza los cuadrados de los errores en \(\ln y\), no los errores en \(y\).</p>
+          <p>Para leer el resultado (esto ya no está en las diapositivas): \(\hat y\) se multiplica por \(e^{a}\) de un mes al siguiente, así que crece \((e^{a} - 1) \cdot 100\,\%\) por mes (\(a\) es la tasa continua).</p>
+        </div>
+        <div data-metodos="potencial">
+          <p><strong>Mínimos cuadrados, caso potencial</strong> \(\hat y = b\, x^{a}\). Objetivo: \(\min \sum_{i=1}^{m} \left[y_i - b\, x_i^{a}\right]^2\). Por lo mismo que en el caso exponencial, se linealiza el modelo: \(\ln \hat y = \ln b + a \ln x\). Hace falta que cada \(x_i\) y cada \(y_i\) sean positivos.</p>
+          <p>Con los puntos \((\ln x_i; \ln y_i)\) y el procedimiento del caso lineal se obtienen \(a\) y \(b' = \ln b\); luego \(b = e^{b'}\). Esa recta minimiza los cuadrados de los errores en \(\ln y\), no los errores en \(y\).</p>
+        </div>
+        <p data-metodos="recta polinomio exponencial potencial">Para comparar los ajustes, en todos se calcula \(E = \sum_{i=1}^{m} (y_i - \hat y_i)^2\), en la escala de \(y\). Un \(E\) apenas menor con un parámetro más no justifica cambiar de modelo.</p>
+      </div>
+      <div class="recuadro">
+        <h2>Qué se decide</h2>
+        <div data-metodos="lagrange newton">
+          <p>Si la estimación llega al <strong>80 %</strong>, la CPU pudo pasar el umbral de alerta durante el hueco y se abre un incidente para revisar el proceso. Si no, el hueco se completa con lo estimado, marcado como estimado (nunca como medido).</p>
+          <p>Cada cálculo estima un solo punto, \(x^*\) (el campo «x a estimar»): el hueco se revisa punto por punto, y alcanza con que uno llegue al 80 % para abrir el incidente. Un \(x^*\) fuera de los datos es una extrapolación, no un hueco, y no sirve para decidir. Si \(x^*\) es un dato medido, no hay nada que estimar; si \(P(x^*)\) queda fuera de 0 a 100 %, el polinomio oscila entre los datos y tampoco se decide.</p>
+          <p>Con los datos del ejemplo, \(P(10) = 55{,}3\) y \(P(15) = 64{,}2\): no hay incidente.</p>
+        </div>
+        <div data-metodos="recta polinomio exponencial potencial">
+          <p>La página busca en qué \(x\) la curva ajustada llega a los 800 Mbps; la lista de pronósticos solo muestra valores. Una ampliación pedida hoy llega dentro de 3 meses: si el ajuste llega antes, hay que pedirla ya, y si el pedido tendría que haber salido antes del último dato, ya es tarde, y el sitio lo avisa. Si el tráfico ya pasa los 800, la ampliación ya hace falta; si el ajuste baja, no se pide ampliación.</p>
+          <p>Con los datos del ejemplo, la recta llega en \(x \approx 17{,}1\), pero su \(E\) es entre 3,6 y 3,8 veces el del polinomio de grado 2, el de la exponencial y el del polinomio de grado 3, y, como el tráfico crece cada vez más rápido, se queda corta. El polinomio de grado 2 llega en \(x \approx 15{,}1\) y la exponencial, en \(x \approx 14{,}9\). Con criterio conservador, la ampliación se pide a más tardar en \(x \approx 11{,}9\): en el <strong>mes 11</strong>. La potencial no llega a 800 hasta el último mes pronosticado, pero su \(E\) es unas 71 veces el de la exponencial: no sirve para esta serie.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="disposicion">
+      <section class="panel" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos">Datos</h2>
+        <form id="datos" class="formulario-unidad" novalidate>
+        <div class="campo-unidad">
+          <label for="campo-metodo">Método</label>
+          <select id="campo-metodo" name="metodo">
+            <option value="lagrange">Polinomio de Lagrange</option>
+            <option value="newton">Polinomio de Newton (diferencias divididas)</option>
+            <option value="recta">Mínimos cuadrados: lineal</option>
+            <option value="polinomio">Mínimos cuadrados: polinomial</option>
+            <option value="exponencial">Mínimos cuadrados: exponencial</option>
+            <option value="potencial">Mínimos cuadrados: potencial</option>
+          </select>
+        </div>
+        <div class="campo-unidad">
+          <label for="campo-separador">Separador decimal</label>
+          <select id="campo-separador" name="separador">
+            <option value=",">Coma (1,5)</option>
+            <option value=".">Punto (1.5)</option>
+          </select>
+        </div>
+        <div data-metodos="lagrange newton">
+          <div class="campo-unidad">
+            <label for="campo-x">x (minutos desde las 14:00)</label>
+            <textarea id="campo-x" name="x" rows="2" spellcheck="false" autocomplete="off">0 5 20 25</textarea>
+            <p class="ayuda">Los valores, separados por espacios, punto y coma o renglones.</p>
+          </div>
+          <div class="campo-unidad">
+            <label for="campo-y">y (CPU, %)</label>
+            <textarea id="campo-y" name="y" rows="2" spellcheck="false" autocomplete="off">38 46 71 74</textarea>
+            <p class="ayuda">Uno por cada x, en el mismo orden.</p>
+          </div>
+          <div class="fila-de-campos">
+            <div class="campo-unidad">
+              <label for="campo-xe">x a estimar (x*)</label>
+              <input id="campo-xe" name="xe" type="text" value="10" inputmode="decimal" autocomplete="off">
+            </div>
+            <div class="campo-unidad">
+              <label for="campo-umbral">Umbral de alerta (%)</label>
+              <input id="campo-umbral" name="umbral" type="text" value="80" inputmode="decimal" autocomplete="off">
+              <p class="ayuda">Solo para la decisión: no cambia el polinomio.</p>
+            </div>
+          </div>
+        </div>
+        <div data-metodos="recta polinomio exponencial potencial">
+          <div class="campo-unidad">
+            <label for="campo-x-ajuste">x (mes)</label>
+            <textarea id="campo-x-ajuste" name="x_ajuste" rows="2" spellcheck="false" autocomplete="off">1 2 3 4 5 6 7 8 9 10</textarea>
+            <p class="ayuda">Los valores, separados por espacios, punto y coma o renglones.</p>
+          </div>
+          <div class="campo-unidad">
+            <label for="campo-y-ajuste">y (tráfico de subida, Mbps)</label>
+            <textarea id="campo-y-ajuste" name="y_ajuste" rows="2" spellcheck="false" autocomplete="off">412 431 455 470 502 521 548 579 601 633</textarea>
+            <p class="ayuda">Uno por cada x, en el mismo orden.</p>
+          </div>
+          <div class="campo-unidad" data-metodos="polinomio">
+            <label for="campo-grado">Grado del polinomio</label>
+            <select id="campo-grado" name="grado">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          <div class="campo-unidad">
+            <label for="campo-pronostico">x a pronosticar</label>
+            <textarea id="campo-pronostico" name="pronostico" rows="2" spellcheck="false" autocomplete="off">11 12 13 14 15 16 17 18 19 20 21 22 23 24</textarea>
+          </div>
+          <div class="fila-de-campos">
+            <div class="campo-unidad">
+              <label for="campo-umbral-ajuste">Umbral (Mbps)</label>
+              <input id="campo-umbral-ajuste" name="umbral_ajuste" type="text" value="800" inputmode="decimal" autocomplete="off">
+              <p class="ayuda">Solo para la decisión: no cambia la curva.</p>
+            </div>
+            <div class="campo-unidad">
+              <label for="campo-plazo">Plazo de entrega (meses)</label>
+              <input id="campo-plazo" name="plazo" type="text" value="3" inputmode="decimal" autocomplete="off">
+              <p class="ayuda">Solo para la decisión: no cambia la curva.</p>
+            </div>
+          </div>
+        </div>
+        <div class="botonera">
+          <button type="submit" id="boton-calcular" class="boton-principal">Calcular</button>
+          <button type="reset">Volver al ejemplo</button>
+        </div>
+        </form>
+      </section>
+
+      <div>
+        <!-- Estado del motor y del cálculo en curso (avance y cancelar). -->
+        <div id="ocupado" class="ocupado" hidden>
+          <p id="ocupado-texto"></p>
+          <progress id="avance" aria-labelledby="ocupado-texto"></progress>
+          <button type="button" id="boton-cancelar">Cancelar</button>
+        </div>
+        <p id="estado" role="status" aria-live="polite"></p>
+        <ul id="problemas" class="problemas" hidden></ul>
+
+        <div id="resultados" hidden>
+          <section id="destacado" class="destacado" aria-label="Resultado" hidden></section>
+          <p id="decision" class="decision" hidden></p>
+          <section class="panel" aria-labelledby="titulo-grafico">
+            <h2 id="titulo-grafico">Gráfico paso a paso</h2>
+            <div id="grafico"></div>
+            <div id="controles" class="controles" hidden>
+              <button type="button" id="paso-inicio">⏮ Inicio</button>
+              <button type="button" id="paso-anterior">◀ Anterior</button>
+              <button type="button" id="paso-reproducir">Reproducir</button>
+              <button type="button" id="paso-siguiente">Siguiente ▶</button>
+              <button type="button" id="paso-final">Final ⏭</button>
+            </div>
+            <p id="paso-texto" class="paso-texto"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <section aria-labelledby="titulo-tabla">
+      <h2 id="titulo-tabla">Tabla</h2>
+      <div class="tabla-iteraciones" tabindex="0" role="region" aria-labelledby="titulo-tabla">
+        <table id="tabla"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Hecho con Pyodide. Todo se calcula en tu navegador, en doble precisión, sin redondear los valores intermedios: el redondeo es solo para mostrar.</p>
+  </footer>
+</body>
+</html>

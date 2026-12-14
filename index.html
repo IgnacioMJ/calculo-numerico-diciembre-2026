@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  index.html — Inicio del simulador: las cinco unidades. La carga de datos
+  (carga.html) se sigue armando, pero ninguna página la enlaza: ni el menú
+  ni esta portada (lo controla tests/test_sitio.py).
+
+  Qué tiene: la estructura accesible (lang="es-AR", enlace para saltar al
+  contenido, regiones header, nav, main y footer, títulos en orden) y el
+  índice de los cinco temas, como el de un informe: cada entrada con su
+  tema, su problema de Sistemas, sus métodos y un dibujo decorativo fijo (un
+  SVG sin datos, en tinta, css/unidades.css). El motor corre en Pyodide, en
+  un worker propio. Carga MathJax desde el propio sitio (js/vendor/, versión
+  fijada), con su configuración antes (js/mathjax-config.js).
+-->
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <!-- Política de seguridad de contenido: todo del propio origen. Dos
+       excepciones:
+       style-src 'unsafe-inline', porque MathJax inserta sus estilos en
+       elementos <style>; y worker-src blob:, porque MathJax 4 crea su worker
+       de lectura en voz alta desde un blob (que hereda esta misma política).
+       La misma línea va en todas las páginas y en tests/navegador/worker.html
+       (lo controla tests/test_sitio.py). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador de Métodos Numéricos</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/unidades.css">
+  <!-- MathJax: primero la configuración, después el componente (diferido). -->
+  <script src="js/mathjax-config.js"></script>
+  <script defer src="js/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header>
+    <p class="marca">Simulador de Métodos Numéricos</p>
+  </header>
+  <nav aria-label="Secciones">
+    <ul>
+      <li><a href="index.html" aria-current="page">Inicio</a></li>
+      <li><a href="enl.html">Ecuaciones no lineales</a></li>
+      <li><a href="sel.html">Sistemas lineales</a></li>
+      <li><a href="interpolacion.html">Interpolación</a></li>
+      <li><a href="dif_int.html">Derivadas e integrales</a></li>
+      <li><a href="edo.html">EDO</a></li>
+    </ul>
+  </nav>
+
+  <main id="contenido" tabindex="-1">
+    <div class="portada">
+      <h1>Métodos numéricos aplicados a Ingeniería en Sistemas</h1>
+      <p class="bajada">Cinco problemas de infraestructura, redes y monitoreo, resueltos con los métodos de la materia. Cambiás los datos y ves cada iteración en la tabla y en un gráfico animado, paso a paso.</p>
+    </div>
+
+    <section class="indice" aria-labelledby="titulo-indice">
+      <h2 id="titulo-indice" class="sin-numero">Índice</h2>
+      <ol class="indice-lista">
+        <li>
+          <h3><a href="enl.html">Ecuaciones no lineales</a></h3>
+          <p><em>¿Cuándo el tráfico supera la capacidad?</em> El día y la hora en que la demanda de un servicio web alcanza la capacidad de sus servidores.</p>
+          <p class="indice-metodos">Bisección, regula falsi, secante, Newton-Raphson y punto fijo.</p>
+          <svg viewBox="0 0 200 60" aria-hidden="true" focusable="false">
+            <line class="trazo-suave" x1="0" y1="34" x2="200" y2="34"></line>
+            <path class="trazo" d="M0 55 C40 52 60 46 90 38 S150 18 200 6"></path>
+            <circle class="punto" cx="104" cy="34" r="4"></circle>
+          </svg>
+        </li>
+        <li>
+          <h3><a href="sel.html">Sistemas de ecuaciones lineales</a></h3>
+          <p><em>Flujo de peticiones en una red de servidores.</em> Cuántas peticiones por segundo procesa cada nodo del sistema de inscripción a materias en el pico, y cuál se satura primero.</p>
+          <p class="indice-metodos">Eliminación gaussiana con pivoteo parcial, Jacobi, Gauss-Seidel y SOR.</p>
+          <svg viewBox="0 0 200 60" aria-hidden="true" focusable="false">
+            <path class="trazo-suave" d="M20 30 L80 12 L140 30 L80 48 Z M140 30 L185 30"></path>
+            <circle class="punto" cx="20" cy="30" r="4.5"></circle>
+            <circle class="punto" cx="80" cy="12" r="4.5"></circle>
+            <circle class="punto" cx="80" cy="48" r="4.5"></circle>
+            <circle class="punto" cx="140" cy="30" r="4.5"></circle>
+            <circle class="punto" cx="185" cy="30" r="4.5"></circle>
+          </svg>
+        </li>
+        <li>
+          <h3><a href="interpolacion.html">Interpolación y aproximación de funciones</a></h3>
+          <p><em>Huecos en el monitoreo y tendencia del tráfico.</em> Las muestras de CPU que se perdieron en un reinicio, y cuándo el tráfico del enlace a internet obliga a ampliarlo.</p>
+          <p class="indice-metodos">Polinomios de Lagrange y de Newton (diferencias divididas), y mínimos cuadrados lineal, polinomial, exponencial y potencial.</p>
+          <svg viewBox="0 0 200 60" aria-hidden="true" focusable="false">
+            <path class="trazo" d="M5 45 C35 20 60 15 90 30 S150 50 195 12"></path>
+            <circle class="punto" cx="5" cy="45" r="3.5"></circle>
+            <circle class="punto" cx="48" cy="21" r="3.5"></circle>
+            <circle class="punto" cx="150" cy="44" r="3.5"></circle>
+            <circle class="punto" cx="195" cy="12" r="3.5"></circle>
+          </svg>
+        </li>
+        <li>
+          <h3><a href="dif_int.html">Diferenciación e integración numérica</a></h3>
+          <p><em>Tasa desde un contador y volumen transferido.</em> La tasa de una copia de respaldo desde el contador de bytes del servidor (derivada), y el volumen que transfiere cada noche desde su velocidad (integral).</p>
+          <p class="indice-metodos">Fórmulas de 2, 3 y 5 puntos para la derivada primera y la fórmula de la derivada segunda (una derivada de orden superior); las fórmulas cerradas del trapecio (n = 1) y de Simpson 1/3 (n = 2), simples o compuestas, para la integral.</p>
+          <svg viewBox="0 0 200 60" aria-hidden="true" focusable="false">
+            <path class="trazo-suave" d="M10 55 L10 35 L45 35 L45 22 L80 22 L80 30 L115 30 L115 14 L150 14 L150 26 L185 26 L185 55"></path>
+            <path class="trazo" d="M10 35 C30 30 40 22 62 22 S95 32 115 22 S160 12 185 26"></path>
+          </svg>
+        </li>
+        <li>
+          <h3><a href="edo.html">Ecuaciones diferenciales ordinarias</a></h3>
+          <p><em>Temperatura de un servidor y propagación de un gusano.</em> Cuándo un servidor sin refrigeración llega a su temperatura de apagado, y cuánto tiempo hay, desde que se lo detecta, para frenar un gusano en la red.</p>
+          <p class="indice-metodos">Euler, Euler mejorado y Runge-Kutta de cuarto orden (RK4).</p>
+          <svg viewBox="0 0 200 60" aria-hidden="true" focusable="false">
+            <line class="trazo-suave" x1="0" y1="14" x2="200" y2="14"></line>
+            <path class="trazo" d="M0 55 C30 54 55 50 80 38 S130 16 200 15"></path>
+            <circle class="punto" cx="40" cy="52" r="3"></circle>
+            <circle class="punto" cx="80" cy="38" r="3"></circle>
+            <circle class="punto" cx="120" cy="22" r="3"></circle>
+            <circle class="punto" cx="160" cy="16" r="3"></circle>
+          </svg>
+        </li>
+      </ol>
+    </section>
+
+    <p class="nota-final">Para probar con tus propias mediciones, copiá la columna (o la fila) desde Excel y pegala en el campo de la unidad, como x o y en Interpolación.</p>
+  </main>
+
+  <footer>
+    <p>Hecho con Pyodide. Todo se calcula en tu navegador, en doble precisión, sin redondear los valores intermedios: el redondeo es solo para mostrar.</p>
+  </footer>
+</body>
+</html>

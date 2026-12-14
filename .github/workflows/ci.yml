@@ -1,0 +1,158 @@
+# ci.yml — Integración continua del simulador.
+#
+# Qué hace, en cada push a main, en cada pull request y a mano (workflow_dispatch):
+#   1. "referencia": en un contenedor Linux fijado por digest (glibc y CPython
+#      exactos), instala las herramientas de prueba con hashes, corre
+#      pytest y genera la referencia de CPython (resultados_cpython.json),
+#      anotando las extensiones de la CPU (FMA, AVX2). La referencia nunca se
+#      publica: viaja como artefacto al job siguiente.
+#   2. "navegador": controla el contrato entre la página y el worker con
+#      Node (las mismas muestras que pytest), arma la página de prueba
+#      (Pyodide directo en un worker propio, como el sitio),
+#      corre en Chromium y Firefox la paridad de lectura y formato, los casos
+#      del motor y la prueba completa contra esa referencia, las mediciones
+#      del worker (latidos, cancelación, reinicio, memoria), axe sobre
+#      el sitio armado (_site/) y las pruebas de punta a punta de la página
+#      de carga (tests/e2e/carga.mjs: los mismos bits al exportar e importar,
+#      pegar, teclado, simulador y axe en varios estados).
+#   3. "publicar": solo con una etiqueta v* o a mano (workflow_dispatch), y
+#      solo si los dos anteriores pasaron, publica en GitHub Pages el mismo
+#      _site/ que armó y revisó "navegador" (lo sube como artefacto de Pages).
+#      No vuelve a armarlo: así se publica exactamente lo que pasó axe, y no
+#      hace falta node_modules/ (MathJax) en este job.
+# Las acciones van fijadas por el commit de su etiqueta (leído con git
+# ls-remote del repositorio oficial), con la etiqueta al lado.
+#
+# La imagen de Python va fijada por el digest de su índice en Docker Hub
+# (imagen oficial python:3.14-slim, CPython 3.14.11 sobre Debian trixie con
+# glibc 2.41, de github.com/docker-library/python), leído con
+# "docker buildx imagetools inspect". Para cambiarla: leer el digest nuevo,
+# volver a correr la referencia y revisar los cambios de bits.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+# Permisos mínimos por defecto; "publicar" pide los suyos.
+permissions:
+  contents: read
+
+jobs:
+  referencia:
+    # La etiqueta fija la versión de Ubuntu; la referencia corre en el
+    # contenedor fijado por digest (la imagen del runner cambia cada semana).
+    runs-on: ubuntu-24.04
+    container: python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58
+    steps:
+      - name: Bajar el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Instalar pytest, NumPy y SciPy con hashes
+        # Entre comillas: sin ellas, el ": " de ":all: -r" se lee como una clave de YAML.
+        run: 'python -m pip install --require-hashes --only-binary :all: -r requirements.txt'
+      - name: Pruebas del motor (pytest)
+        run: python -I -X utf8 -m pytest -q tests/ -p no:cacheprovider
+      - name: Referencia de CPython (prueba completa, lotes de paridad y casos)
+        run: python -I -X utf8 tests/navegador/referencia_cpython.py resultados_cpython.json 5000 18 10000
+      - name: Guardar la referencia para el job del navegador
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: resultados-cpython
+          path: resultados_cpython.json
+          retention-days: 7
+
+  navegador:
+    needs: referencia
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Bajar el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '24'
+      - name: Dependencias fijadas (Pyodide, MathJax, Playwright, axe)
+        # Sin scripts de instalación: ningún paquete del lock los declara.
+        run: npm ci --ignore-scripts
+      - name: Navegadores de Playwright (los de la versión fijada)
+        run: npx playwright install --with-deps chromium firefox
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/navegadores
+      - name: Contrato entre la página y el worker (js/contrato.js con las muestras compartidas)
+        run: node tests/contrato/probar_contrato.mjs
+      - name: Traer la referencia de CPython
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: resultados-cpython
+          path: ${{ runner.temp }}/referencia
+      - name: Armar la página de prueba (fuera del repositorio y de _site/)
+        run: python3 -I -X utf8 herramientas/armar_prueba_navegador.py "$RUNNER_TEMP/servida"
+      - name: Paridad en lotes, casos del motor y prueba completa
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/navegadores
+        run: |
+          # Pyodide cargado directo en un worker propio, como en el sitio.
+          # Lotes de paridad de lectura y formato: 18 lotes de 10.000 cadenas y doubles, con
+          # 100.132 cadenas al azar, 78.662 de empate y 1206 fijas (al menos 100.000 al azar).
+          node tests/navegador/correr_entornos.mjs --carpeta "$RUNNER_TEMP/servida" --salida "$RUNNER_TEMP/informes" \
+            --navegadores chromium,firefox --prueba paridad --lotes 18 --cantidad 10000 --minutos 15
+          # Casos del motor (tests/casos/).
+          node tests/navegador/correr_entornos.mjs --carpeta "$RUNNER_TEMP/servida" --salida "$RUNNER_TEMP/informes" \
+            --navegadores chromium,firefox --prueba casos --minutos 5
+          # Prueba completa con dos pedidos seguidos.
+          node tests/navegador/correr_entornos.mjs --carpeta "$RUNNER_TEMP/servida" --salida "$RUNNER_TEMP/informes" \
+            --navegadores chromium,firefox --cantidad 5000 --pedidos 2 --minutos 20
+      - name: Comparar con la referencia (falla si algo no coincide)
+        run: |
+          python3 -I -X utf8 tests/navegador/comparar_entornos.py "$RUNNER_TEMP/referencia/resultados_cpython.json" \
+            "$RUNNER_TEMP/informes" "$RUNNER_TEMP/resumen.json" "$RUNNER_TEMP/resumen.md"
+          cat "$RUNNER_TEMP/resumen.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Mediciones del worker (falla si un latido, una cancelación o un reinicio no anduvo)
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/navegadores
+        run: |
+          node tests/navegador/correr_entornos.mjs --carpeta "$RUNNER_TEMP/servida" --salida "$RUNNER_TEMP/mediciones" \
+            --navegadores chromium,firefox --prueba mediciones --minutos 10
+          python3 -I -X utf8 tests/navegador/resumir_mediciones.py "$RUNNER_TEMP/mediciones" "$RUNNER_TEMP/mediciones.md"
+          cat "$RUNNER_TEMP/mediciones.md" >> "$GITHUB_STEP_SUMMARY"
+      # axe también falla si falta un archivo local, si hay errores en la página, si hay una
+      # violación de la CSP de la página o si una página con fórmulas termina sin
+      # ninguna compuesta: es el control de que MathJax carga en el sitio armado (la prueba de
+      # pytest de MathJax se saltea en "referencia", que no tiene node_modules/).
+      - name: Armar _site/ y revisar la accesibilidad con axe
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/navegadores
+        run: |
+          python3 -I -X utf8 herramientas/armar_sitio.py _site
+          node tests/e2e/axe.mjs --carpeta _site --paginas index.html,carga.html
+      # Sobre el mismo _site/ que se publica (no lo modifica).
+      - name: Pruebas de punta a punta de la página de carga
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/navegadores
+        run: node tests/e2e/carga.mjs --carpeta _site --navegadores chromium,firefox
+      - name: Subir el _site/ revisado como artefacto de Pages (solo para publicar)
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
+        with:
+          path: _site
+
+  publicar:
+    # Solo con etiqueta de versión o a mano (2.5), y solo si todo pasó.
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: [referencia, navegador]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      # Publica el artefacto "github-pages" que subió el job "navegador".
+      - name: Publicar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1

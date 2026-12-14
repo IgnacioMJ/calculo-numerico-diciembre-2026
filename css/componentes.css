@@ -1,0 +1,467 @@
+/* componentes.css — Estilos de los componentes de la interfaz (la
+ * página de carga).
+ *
+ * Qué define: la tabla editable (campos de celda, números de fila, marcas
+ * de origen y de problemas que no dependen solo
+ * del color, 1.4.1), los formularios en grilla que se reacomodan a 320 px
+ * (1.4.10), los avisos de ocupado, las listas de problemas y los gráficos,
+ * que van en pantallas oscuras. Los colores salen de tokens.css (contraste
+ * medido, 1.4.3 y 1.4.11). Todo recto y con líneas finas, como
+ * el resto del documento (base.css).
+ */
+
+/* Grupos de campos: un filete fino alrededor (el grupo lo dice la
+ * leyenda; el filete solo acompaña). min-inline-size: 0 porque, por
+ * omisión, un fieldset crece hasta el ancho mínimo de su contenido: a 320 px
+ * el de la tendencia del simulador desbordaba la página (1.4.10, medido:
+ * 353 px en Chromium y 368 px en Firefox). */
+fieldset {
+  min-inline-size: 0;
+  margin: 0 0 var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-filete);
+}
+
+/* Un select mide lo que su opción más larga ("exponencial: base·e^(…)"):
+ * no pasa del ancho de su caja. */
+select {
+  max-inline-size: 100%;
+}
+
+legend {
+  font-weight: 700;
+}
+
+/* Un campo con su rótulo arriba. */
+.campo {
+  display: inline-flex;
+  flex-direction: column;
+  margin: 0 var(--espacio-3) var(--espacio-2) 0;
+  max-width: 100%;
+}
+
+.campo.ancho,
+.campo.ancho textarea {
+  display: flex;
+  width: 100%;
+}
+
+/* Opciones de radio y casillas, una por línea. */
+.opcion,
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: var(--espacio-1) 0;
+}
+
+/* Textos de ayuda, en el color suave (contraste 4,5:1 o más en los dos
+ * temas, tokens.css). */
+.ayuda {
+  color: var(--color-texto-suave);
+}
+
+/* Bloques desplegables de las formas de cargar. */
+details {
+  margin: 0 0 var(--espacio-3);
+}
+
+summary {
+  min-height: var(--control-minimo);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* Botones en fila que se parten si no entran. */
+.botonera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-3);
+}
+
+button {
+  padding: var(--espacio-1) var(--espacio-3);
+  cursor: pointer;
+}
+
+/* El botón principal: relleno de tinta con letras del color del papel
+ * (15,5:1); al pasar el puntero, tinta suave (6,99:1). */
+button.principal {
+  border-color: var(--color-texto);
+  background: var(--color-texto);
+  color: var(--color-fondo);
+  font-weight: 700;
+}
+
+button.principal:hover:not(:disabled) {
+  background: var(--color-texto-suave);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  color: var(--color-texto-suave);
+}
+
+/* Listas de picos, huecos y reinicios del simulador. */
+.componente {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-2);
+}
+
+.ejemplos {
+  padding-left: var(--espacio-4);
+}
+
+.ejemplos li {
+  margin: var(--espacio-1) 0;
+}
+
+/* Aviso de ocupado y pregunta del motor. */
+.ocupado,
+.pregunta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-texto);
+  background: var(--color-superficie);
+}
+
+/* El aviso de ocupado en su propia capa de pintado: la
+ * barra de avance cambia mientras el motor trabaja, y así no obliga a
+ * volver a pintar el resto de la página. El foco del botón Cancelar queda
+ * dentro del relleno, así que el recorte no lo tapa. */
+.ocupado {
+  contain: content;
+}
+
+/* Lo oculto queda oculto aunque su clase le dé otro display. */
+[hidden] {
+  display: none !important;
+}
+
+.ocupado p,
+.pregunta p {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
+progress {
+  width: 12rem;
+  max-width: 100%;
+}
+
+/* --- Tabla editable ------------------------------------------------------ */
+
+.tabla-editable td {
+  padding: 0;
+}
+
+/* Cada celda es un campo de texto que ocupa toda la celda. El ancho deja
+ * ver un valor de 17 cifras con signo, punto y exponente ("-1.2345678901234567e-308"
+ * tiene 24 caracteres; los más comunes, hasta 22) sin cortarlo: la tabla se
+ * desplaza dentro de su contenedor si no entra (1.4.10 admite el
+ * desplazamiento en dos direcciones para las tablas de datos). */
+.tabla-editable input.celda {
+  display: block;
+  width: 22ch;
+  border: 0;
+  padding: var(--espacio-1) var(--espacio-2);
+  font-family: var(--fuente-numeros);
+  text-align: right;
+  background: transparent;
+}
+
+/* El foco de la celda queda adentro (el borde de la tabla no lo tapa). */
+.tabla-editable input.celda:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Números de fila (textos que arma el motor). */
+.tabla-editable th.num {
+  color: var(--color-texto-suave);
+  font-weight: 400;
+}
+
+/* Origen de cada valor: no solo el color, también el trazo del
+ * borde (1.4.1). Lo escrito o pegado lleva el borde común. */
+.tabla-editable td.origen-simulado {
+  outline: 2px dotted var(--color-borde);
+  outline-offset: -4px;
+}
+
+.tabla-editable td.origen-importado {
+  outline: 2px dashed var(--color-borde);
+  outline-offset: -4px;
+}
+
+.tabla-editable td.origen-estimado {
+  outline: 2px double var(--color-borde);
+  outline-offset: -4px;
+}
+
+/* Celdas con problemas: borde grueso del color de error y un signo antes
+ * del texto (no solo el color, 1.4.1). */
+.tabla-editable td.con-error {
+  box-shadow: inset 0 0 0 2px var(--color-error);
+}
+
+.tabla-editable td.con-error input.celda {
+  text-decoration: underline wavy var(--color-error);
+}
+
+.tabla-editable td.con-aviso {
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+
+/* Editores de las columnas. */
+.panel-columnas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
+
+.columna-editor {
+  flex: 1 1 16rem;
+}
+
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  max-width: none;
+  margin: var(--espacio-2) 0;
+  padding: 0;
+}
+
+/* --- Problemas ---------------------------------------------------------------- */
+
+.problemas {
+  padding-left: var(--espacio-4);
+}
+
+.problema {
+  margin: var(--espacio-1) 0;
+}
+
+/* El tipo de problema también va en palabras dentro del mensaje; el
+ * signo de adelante lo refuerza sin depender del color (1.4.1). */
+.problema.error::marker {
+  content: "✗ ";
+  color: var(--color-error);
+}
+
+.problema.aviso::marker {
+  content: "! ";
+}
+
+.problema .ir-a-celda {
+  margin-left: var(--espacio-2);
+}
+
+.errores:empty {
+  display: none;
+}
+
+/* Muestras de la confirmación de un CSV o de lo pegado. */
+.muestras td,
+.muestras th {
+  font-family: var(--fuente-numeros);
+}
+
+/* Diálogo de pegar: el ancho de la pantalla menos los márgenes. */
+dialog {
+  max-width: min(40rem, calc(100vw - 2rem));
+  border: 1px solid var(--color-texto);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+/* --- Simulador y su vista previa ---------------------------------------- */
+
+/* En pantallas anchas, la vista previa va al lado de los parámetros y los
+ * acompaña al bajar (sticky): así se ve "en vivo" mientras se cambian. En
+ * las angostas, debajo. */
+.vista-previa {
+  margin-top: var(--espacio-4);
+}
+
+.vista-previa h3 {
+  margin-top: 0;
+}
+
+@media (min-width: 64rem) {
+  .simulador {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--espacio-4);
+    align-items: start;
+  }
+
+  /* Si no entra en la pantalla (dos gráficos y sus problemas), se desplaza
+   * adentro: así lo de abajo también se alcanza mientras queda fija. Se
+   * puede enfocar (tabindex en carga.html) para desplazarla con el
+   * teclado. */
+  .vista-previa {
+    position: sticky;
+    top: var(--espacio-3);
+    max-height: calc(100vh - 2 * var(--espacio-3));
+    overflow-y: auto;
+    margin-top: 0;
+  }
+}
+
+/* --- Gráficos de línea (js/graficos-svg.js) ------------------------------ */
+
+/* Cada gráfico es una pantalla oscura dentro de la página (sus colores los
+ * vuelve a definir tokens.css para .grafico; los de las series están
+ * medidos contra el --color-fondo de la pantalla). */
+.grafico {
+  margin: 0 0 var(--espacio-4);
+  padding: var(--espacio-3);
+  background: var(--color-fondo);
+}
+
+.grafico figcaption {
+  font-weight: 700;
+}
+
+/* La grilla del dibujo: título del eje y arriba; rótulos de y a la
+ * izquierda del área; rótulos y título de x debajo. El margen derecho deja
+ * lugar a la mitad del último rótulo de x, que sobresale. */
+.grafico-lienzo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 10rem auto auto;
+  column-gap: var(--espacio-2);
+  margin-top: var(--espacio-2);
+  padding-right: var(--espacio-4);
+}
+
+.grafico-titulo-y {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-bottom: var(--espacio-2);
+}
+
+.grafico-titulo-x {
+  grid-column: 2;
+  grid-row: 4;
+  text-align: center;
+}
+
+.grafico-titulo-x,
+.grafico-titulo-y,
+.grafico-rotulo {
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.grafico-rotulo {
+  font-family: var(--fuente-numeros);
+  white-space: nowrap;
+}
+
+/* Rótulos de y: todos en la misma celda (así la columna toma el ancho del
+ * más largo), cada uno bajado hasta su posición y centrado en su marca. */
+.grafico-eje-y {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  justify-items: end;
+}
+
+.grafico-eje-y .grafico-rotulo {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: relative;
+  top: var(--posicion);
+  transform: translateY(-50%);
+}
+
+/* Rótulos de x: cada uno corrido hasta su posición y centrado en su marca. */
+.grafico-eje-x {
+  grid-column: 2;
+  grid-row: 3;
+  position: relative;
+  min-height: 1.75em;
+  margin-top: var(--espacio-1);
+}
+
+.grafico-eje-x .grafico-rotulo {
+  position: absolute;
+  top: 0;
+  left: var(--posicion);
+  transform: translateX(-50%);
+}
+
+/* El área: los ejes son su borde izquierdo y el de abajo (3:1 o más). Las
+ * líneas que tocan el borde no se cortan (overflow visible). */
+.grafico-area {
+  grid-column: 2;
+  grid-row: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  border-left: 2px solid var(--grafico-eje);
+  border-bottom: 2px solid var(--grafico-eje);
+  box-sizing: border-box;
+}
+
+/* El trazo no escala con el viewBox estirado: mide lo mismo en cualquier
+ * dirección y a cualquier tamaño. */
+.grafico-area polyline {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.grafico-rejilla {
+  stroke: var(--grafico-eje);
+  stroke-opacity: 0.3;
+  stroke-width: 1px;
+}
+
+/* La serie: línea continua de 2 px; un punto suelto se ve como un punto
+ * (las puntas redondeadas de un tramo de largo 0). */
+.grafico-serie {
+  stroke: var(--serie-1);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.grafico-resumen {
+  margin: var(--espacio-2) 0 0;
+}
+
+/* Alto contraste de Windows: los trazos con los colores del sistema. */
+@media (forced-colors: active) {
+  .grafico-serie {
+    stroke: CanvasText;
+  }
+
+  .grafico-rejilla {
+    stroke: GrayText;
+    stroke-opacity: 1;
+  }
+}
+
+/* A 320 px los campos de los formularios ocupan todo el ancho. */
+@media (max-width: 30rem) {
+  .campo {
+    display: flex;
+    margin-right: 0;
+  }
+}

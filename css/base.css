@@ -1,0 +1,265 @@
+/* base.css — Estilos base del sitio, con el aspecto de un
+ * informe técnico.
+ *
+ * Qué define: la página como un documento (papel, tinta, márgenes y una
+ * columna centrada), los títulos con serifa y las secciones numeradas, el
+ * encabezado, la navegación y el pie separados por filetes, los controles
+ * rectos, el foco siempre visible (2.4.7 y 2.4.11), el enlace para saltar al
+ * contenido, el tamaño mínimo de los controles (2.5.8), las tablas y el
+ * reflujo a 320 px (1.4.10). Los colores y las fuentes salen de tokens.css.
+ * Nada de tarjetas, sombras, degradés ni bordes redondeados: la estructura
+ * la dan los títulos y las líneas finas.
+ */
+
+/* Cajas con el borde incluido en el ancho (evita desbordes a 320 px). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* El cuerpo: papel y tinta, texto con serifa y renglones cómodos. */
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Las regiones: una columna de documento centrada, con márgenes que se
+ * achican en un teléfono. */
+header,
+nav,
+main,
+footer {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--espacio-3) clamp(var(--espacio-3), 4vw, 2.5rem);
+}
+
+/* --- Títulos ------------------------------------------------------------ */
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h1 {
+  margin: var(--espacio-4) 0 var(--espacio-2);
+  font-size: clamp(1.75rem, 3.6vw, 2.4rem);
+}
+
+h2 {
+  margin: var(--espacio-5) 0 var(--espacio-2);
+  font-size: 1.375rem;
+}
+
+h3 {
+  margin: var(--espacio-4) 0 var(--espacio-2);
+  font-size: 1.125rem;
+}
+
+/* Secciones numeradas, como en un informe: cada h2 de la página lleva su
+ * número (1., 2., …) salvo los que tienen la clase sin-numero. El número es
+ * contenido generado: los lectores de pantalla lo leen con el título. Un
+ * título oculto (display: none) no cuenta. */
+main {
+  counter-reset: seccion;
+}
+
+main h2:not(.sin-numero)::before {
+  counter-increment: seccion;
+  content: counter(seccion) ".";
+  display: inline-block;
+  min-width: 1.6em;
+}
+
+/* --- Encabezado, navegación y pie ---------------------------------------- */
+
+/* El nombre del sitio, como el encabezado de página de un informe. */
+header {
+  padding-bottom: 0;
+}
+
+.marca {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+/* La navegación: una línea de enlaces sobre un filete de tinta. */
+nav {
+  padding-top: var(--espacio-1);
+  padding-bottom: 0;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espacio-4);
+  margin: 0;
+  padding: 0 0 var(--espacio-2);
+  border-bottom: 1px solid var(--color-texto);
+  list-style: none;
+  font-family: var(--fuente-interfaz);
+  font-size: 0.9375rem;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+/* La página actual: en negrita y subrayada (no solo por el color). */
+nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+footer {
+  margin-top: var(--espacio-5);
+  color: var(--color-texto-suave);
+  font-size: 0.9375rem;
+}
+
+footer p {
+  margin: 0;
+  padding-top: var(--espacio-2);
+  border-top: 1px solid var(--color-filete);
+}
+
+/* --- Enlaces y foco ---------------------------------------------------------- */
+
+a {
+  color: var(--color-enlace);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: var(--foco-grosor) solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.saltar {
+  transition: none;
+  position: absolute;
+  left: var(--espacio-2);
+  top: -10rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-fondo);
+  color: var(--color-enlace);
+  z-index: 10;
+}
+
+.saltar:focus {
+  top: var(--espacio-2);
+}
+
+/* --- Controles: rectos, con borde fino y la fuente de la interfaz ---------- */
+
+button,
+input,
+select,
+textarea,
+nav a {
+  min-height: var(--control-minimo);
+  min-width: var(--control-minimo);
+  font: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  border: 1px solid var(--color-borde);
+  border-radius: 0;
+  background: var(--color-campo);
+  color: var(--color-texto);
+}
+
+/* Rótulos, botones y listas de opciones, sin serifa; los datos que se
+ * escriben (números, expresiones, listas), monoespaciados. */
+button,
+select,
+label,
+legend,
+summary {
+  font-family: var(--fuente-interfaz);
+}
+
+input[type="text"],
+textarea {
+  font-family: var(--fuente-numeros);
+}
+
+/* Las opciones y casillas, en tinta y no en el azul del navegador. */
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--color-texto);
+}
+
+button {
+  background: var(--color-fondo);
+}
+
+button:hover:not(:disabled) {
+  background: var(--color-superficie);
+}
+
+/* --- Tablas -------------------------------------------------------------- */
+
+.tabla-contenedor {
+  overflow-x: auto;
+  /* La tabla en su propia capa de pintado. Sin
+   * esto, Chromium volvía a pintar la página entera, con la tabla adentro,
+   * cada vez que cambiaba la barra de avance: con 1000 filas × 50 columnas
+   * eran unos 190 ms por cuadro mientras el motor trabajaba. "content"
+   * (layout, paint y style) no cambia el tamaño ni lo que se ve: el
+   * contenedor ya recortaba lo que no entra, porque se desplaza. */
+  contain: content;
+}
+
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  border: 1px solid var(--color-borde);
+  padding: var(--espacio-1) var(--espacio-2);
+  text-align: right;
+}
+
+th {
+  font-family: var(--fuente-interfaz);
+}
+
+caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: var(--espacio-1);
+}
+
+* {
+  transition-duration: var(--duracion-transicion);
+}

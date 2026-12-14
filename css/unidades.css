@@ -1,0 +1,556 @@
+/* unidades.css — El inicio y las páginas de las unidades, con el aspecto de un informe técnico. Usa
+ * solo los tokens de css/tokens.css.
+ *
+ * Qué tiene: el índice del inicio, el encabezado de una unidad, la
+ * explicación como secciones de informe (la decisión en un recuadro al
+ * margen en pantallas anchas), el formulario, el resultado destacado, el
+ * gráfico paso a paso y la tabla de iteraciones (las dos en pantallas
+ * oscuras, tokens.css), las formas del gráfico con sus clases de color (las
+ * de CLASES en py/ui/vista.py) y la fila del paso resaltada.
+ * Cada unidad tiene su color de acento (--acento), elegido entre las series
+ * de los tokens: se usa solo adentro de las pantallas. */
+
+/* --- Color de acento de cada unidad -------------------------------------- */
+
+.unidad-enl { --acento: var(--serie-1); }
+.unidad-sel { --acento: var(--serie-2); }
+.unidad-interpolacion { --acento: var(--serie-3); }
+.unidad-dif_int { --acento: var(--serie-4); }
+.unidad-edo { --acento: var(--serie-6); }
+
+/* --- Inicio: la portada y el índice -------------------------------------- */
+
+/* La portada: título y bajada, cerrados por una doble línea de tinta. */
+.portada {
+  padding: var(--espacio-3) 0 var(--espacio-4);
+  border-bottom: 3px double var(--color-texto);
+}
+
+.portada h1 {
+  margin: 0 0 var(--espacio-3);
+}
+
+.portada .bajada {
+  max-width: 46rem;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+/* El índice: una entrada por tema, numerada, separada por filetes. Cada
+ * entrada es una grilla: el número en la columna de la izquierda, el tema,
+ * su problema y sus métodos en el medio, y el dibujo a la derecha. */
+.indice-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: tema;
+}
+
+.indice-lista > li {
+  counter-increment: tema;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 9rem;
+  column-gap: var(--espacio-4);
+  padding: var(--espacio-3) 0;
+  border-top: 1px solid var(--color-filete);
+}
+
+.indice-lista > li:last-child {
+  border-bottom: 1px solid var(--color-filete);
+}
+
+/* El número del tema, con la letra de los títulos. */
+.indice-lista > li::before {
+  content: counter(tema);
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  font-family: var(--fuente-titulos);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.indice-lista h3 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.indice-lista p {
+  grid-column: 2;
+  max-width: 46rem;
+  margin: var(--espacio-1) 0 0;
+}
+
+.indice-metodos {
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-interfaz);
+  font-size: 0.9375rem;
+}
+
+/* El dibujo de cada tema (un SVG fijo y decorativo, sin datos): en tinta,
+ * con trazo fino y puntos huecos, como la figura de un informe. */
+.indice-lista svg {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 100%;
+  height: 2.7rem;
+}
+
+.indice-lista svg .trazo,
+.indice-lista svg .trazo-suave,
+.indice-lista svg .punto {
+  vector-effect: non-scaling-stroke;
+}
+
+.indice-lista svg .trazo {
+  fill: none;
+  stroke: var(--color-texto);
+  stroke-width: 1.5px;
+}
+
+.indice-lista svg .trazo-suave {
+  fill: none;
+  stroke: var(--color-texto-suave);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+
+.indice-lista svg .punto {
+  fill: var(--color-fondo);
+  stroke: var(--color-texto);
+  stroke-width: 1.5px;
+}
+
+/* En un teléfono, sin la columna del dibujo. */
+@media (max-width: 40rem) {
+  .indice-lista > li {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    column-gap: var(--espacio-2);
+  }
+
+  .indice-lista svg {
+    display: none;
+  }
+}
+
+.nota-final {
+  margin: var(--espacio-4) 0 0;
+}
+
+/* --- Página de una unidad: el encabezado ---------------------------------- */
+
+/* El tema como título, y abajo el problema y los métodos, cerrados por una
+ * doble línea de tinta. */
+.unidad-encabezado {
+  margin-bottom: var(--espacio-3);
+  padding: var(--espacio-3) 0 var(--espacio-3);
+  border-bottom: 3px double var(--color-texto);
+}
+
+.unidad-encabezado h1 {
+  margin: 0 0 var(--espacio-2);
+}
+
+.unidad-encabezado p {
+  max-width: 52rem;
+  margin: 0;
+}
+
+.unidad-encabezado .rotulo {
+  font-weight: 700;
+}
+
+.unidad-metodos {
+  color: var(--color-texto-suave);
+}
+
+/* --- La explicación: situación, método y decisión ------------------------ */
+
+/* Una columna de texto; la decisión va en un recuadro (.recuadro), que en
+ * pantallas anchas pasa al margen, a la altura de la situación. */
+.explicacion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--espacio-5);
+  margin-bottom: var(--espacio-4);
+}
+
+.explicacion > div {
+  max-width: 46rem;
+}
+
+.explicacion > .recuadro {
+  align-self: start;
+  margin-top: var(--espacio-4);
+  padding: 0 var(--espacio-3) var(--espacio-2);
+  border: 1px solid var(--color-texto);
+  background: var(--color-superficie);
+}
+
+.explicacion > .recuadro h2 {
+  margin-top: var(--espacio-3);
+  font-size: 1.1875rem;
+}
+
+@media (min-width: 64rem) {
+  .explicacion {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+
+  .explicacion > div:not(.recuadro) {
+    grid-column: 1;
+  }
+
+  .explicacion > .recuadro {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: 0.9375rem;
+  }
+}
+
+.aviso-construccion {
+  padding: var(--espacio-3);
+  border: 1px dashed var(--color-borde);
+}
+
+/* --- Datos y resultados -------------------------------------------------- */
+
+/* Formulario a la izquierda y resultados a la derecha (en pantallas
+ * angostas, uno debajo del otro). */
+.disposicion {
+  display: grid;
+  grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr);
+  gap: var(--espacio-5);
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .disposicion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Una sección de la disposición: sin marco, solo su título numerado. */
+.panel h2 {
+  margin-top: 0;
+}
+
+.formulario-unidad .campo-unidad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  margin-bottom: var(--espacio-3);
+}
+
+.formulario-unidad label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.formulario-unidad input,
+.formulario-unidad select,
+.formulario-unidad textarea {
+  width: 100%;
+  padding: var(--espacio-1) var(--espacio-2);
+  font-family: var(--fuente-numeros);
+}
+
+.formulario-unidad select {
+  font-family: var(--fuente-interfaz);
+}
+
+.formulario-unidad textarea {
+  min-height: 6rem;
+}
+
+/* Una lista de una sola línea (rows="1"; por ejemplo, b y x⁽⁰⁾ en SEL). */
+.formulario-unidad textarea[rows="1"] {
+  min-height: 2.5rem;
+}
+
+.formulario-unidad .ayuda {
+  margin: 0;
+  font-family: var(--fuente-interfaz);
+  font-size: 0.875rem;
+}
+
+.formulario-unidad [aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+.fila-de-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-2);
+}
+
+.botonera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+/* "Calcular": recto, relleno de tinta con letras del color del papel. */
+.boton-principal {
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-texto);
+  background: var(--color-texto);
+  color: var(--color-fondo);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-principal:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-texto-suave);
+}
+
+/* Deshabilitado (página en construcción) o con un cálculo en curso
+   (aria-disabled, para que no pierda el foco del teclado). */
+.boton-principal:disabled,
+.boton-principal[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Problemas: errores con el color de error; avisos con el de la tinta. */
+.problemas {
+  margin: 0 0 var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3) var(--espacio-2) var(--espacio-5);
+  border: 1px solid var(--color-error);
+}
+
+.problemas .aviso {
+  color: var(--color-texto);
+}
+
+.problemas .error {
+  color: var(--color-error);
+}
+
+.problemas .sugerencia {
+  color: var(--color-texto);
+}
+
+/* El resultado destacado: entre una línea gruesa arriba y una fina abajo,
+ * como el resultado de un informe. */
+.destacado {
+  margin-bottom: var(--espacio-3);
+  padding: var(--espacio-2) 0 var(--espacio-3);
+  border-top: 2px solid var(--color-texto);
+  border-bottom: 1px solid var(--color-texto);
+}
+
+.destacado[data-estado="aviso"] {
+  border-top-style: dashed;
+}
+
+.destacado[data-estado="error"] {
+  border-color: var(--color-error);
+}
+
+.destacado p {
+  margin: 0;
+}
+
+.destacado-titulo {
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-interfaz);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.destacado-valor {
+  font-family: var(--fuente-numeros);
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.destacado-unidad {
+  font-size: 1rem;
+  color: var(--color-texto-suave);
+}
+
+.destacado-detalle {
+  margin-top: var(--espacio-1);
+}
+
+/* La decisión calculada: un recuadro sobrio, como el de la explicación. */
+.decision {
+  margin: 0 0 var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-texto);
+  background: var(--color-superficie);
+}
+
+/* --- Gráfico paso a paso -------------------------------------------------- */
+
+.grafico-pasos .grafico-lienzo {
+  grid-template-rows: auto 18rem auto auto;
+}
+
+.grafico-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-3);
+  margin: var(--espacio-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.grafico-leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+}
+
+.muestra {
+  display: inline-block;
+  width: 1.25rem;
+  height: 0.6rem;
+  border-radius: 0.2rem;
+  background: currentColor;
+}
+
+.grafico-area polygon {
+  vector-effect: non-scaling-stroke;
+}
+
+.forma-linea {
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Un punto: una línea de largo 0 con las puntas redondeadas (un círculo). */
+.forma-punto {
+  stroke-width: 11px;
+  stroke-linecap: round;
+}
+
+.forma-area {
+  stroke-width: 1px;
+}
+
+/* Las clases de color (CLASES en py/ui/vista.py), para las formas y la
+ * leyenda. */
+.serie-1 { stroke: var(--serie-1); color: var(--serie-1); }
+.serie-2 { stroke: var(--serie-2); color: var(--serie-2); }
+.serie-3 { stroke: var(--serie-3); color: var(--serie-3); }
+.serie-4 { stroke: var(--serie-4); color: var(--serie-4); }
+.guia { stroke: var(--grafico-eje); color: var(--grafico-eje); stroke-dasharray: 6 4; }
+.actual { stroke: var(--serie-2); color: var(--serie-2); }
+.previo { stroke: var(--serie-4); color: var(--serie-4); stroke-opacity: 0.55; }
+.intervalo { stroke: var(--serie-7); color: var(--serie-7); }
+/* Amarillo: solo en las pantallas oscuras, donde --serie-8 sirve de línea
+ * (tests/test_tokens.py controla su contraste con el fondo de la pantalla). */
+.serie-8 { stroke: var(--serie-8); color: var(--serie-8); }
+
+polygon.intervalo {
+  fill: var(--serie-7);
+  fill-opacity: 0.22;
+}
+
+polygon.serie-1,
+polygon.serie-2,
+polygon.serie-3,
+polygon.serie-4,
+polygon.serie-8 {
+  fill: currentColor;
+  fill-opacity: 0.2;
+}
+
+/* Un área con las clases del paso o de guía: relleno suave de su color (sin
+ * esta regla, un polígono sin fill se pinta negro). */
+polygon.actual,
+polygon.previo,
+polygon.guia {
+  fill: currentColor;
+  fill-opacity: 0.18;
+}
+
+/* Los controles del paso y su texto van debajo de la pantalla, sobre el
+ * papel, como el epígrafe de una figura. */
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-2);
+}
+
+.controles button {
+  padding: var(--espacio-1) var(--espacio-3);
+  cursor: pointer;
+}
+
+#paso-reproducir {
+  border-color: var(--color-texto);
+  font-weight: 700;
+}
+
+.paso-texto {
+  min-height: 3em;
+  margin: var(--espacio-2) 0 0;
+  font-family: var(--fuente-numeros);
+  font-size: 0.875rem;
+}
+
+/* --- Tabla de iteraciones: una pantalla oscura (tokens.css) --------------- */
+
+.tabla-iteraciones {
+  max-height: 26rem;
+  overflow: auto;
+  border: 1px solid var(--color-borde);
+}
+
+/* La tabla se desplaza, así que se puede enfocar (tabindex en cada página)
+ * para moverla con el teclado. El foco va por dentro del borde: sobre la
+ * pantalla, el celeste del foco da 8,12:1; afuera, sobre el papel, no
+ * llegaría a 3:1. */
+.tabla-iteraciones:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Bordes separados (sin espacio entre celdas): con bordes colapsados, los
+ * bordes son de la tabla y no de la cabecera fija, así que se desplazan con
+ * las filas y dejan una franja por donde se ven pasar. */
+.tabla-iteraciones table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+/* La cabecera fija: fondo opaco, por encima de las filas (z-index) y con su
+ * línea de abajo dibujada como sombra, que se queda con la cabecera. */
+.tabla-iteraciones thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--espacio-2);
+  background-color: var(--color-superficie);
+  background-clip: padding-box;
+  box-shadow: inset 0 -1px 0 var(--color-borde);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla-iteraciones td {
+  padding: var(--espacio-1) var(--espacio-2);
+  border-top: 1px solid var(--color-borde);
+  font-family: var(--fuente-numeros);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla-iteraciones tr.resaltada td {
+  background: color-mix(in srgb, var(--acento) 22%, transparent);
+}
+
+.tabla-iteraciones td.fin {
+  color: var(--color-exito);
+  font-weight: 700;
+}

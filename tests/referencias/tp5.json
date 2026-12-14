@@ -1,0 +1,386 @@
+{
+ "descripcion": "Valores de referencia de la planilla \"tp5\", extraídos por herramientas/extraer_referencias.py. Números en hexadecimal (patrón de 64 bits); rótulos de corte normalizados a SIGO/FIN; sin otros textos.",
+ "alias": "tp5",
+ "hojas": [
+  {
+   "nombre": "Lagrange",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [],
+   "notas": [],
+   "textos_omitidos": 5,
+   "filas": [
+    {
+     "fila": 5,
+     "celdas": {
+      "B": {
+       "ref": "B5",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "C": {
+       "ref": "C5",
+       "tipo": "numero",
+       "bits": "4008000000000000",
+       "texto_excel": "3"
+      },
+      "D": {
+       "ref": "D5",
+       "tipo": "numero",
+       "bits": "4014000000000000",
+       "texto_excel": "5"
+      },
+      "E": {
+       "ref": "E5",
+       "tipo": "numero",
+       "bits": "401c000000000000",
+       "texto_excel": "7"
+      }
+     }
+    },
+    {
+     "fila": 6,
+     "celdas": {
+      "B": {
+       "ref": "B6",
+       "tipo": "numero",
+       "bits": "c000000000000000",
+       "texto_excel": "-2"
+      },
+      "C": {
+       "ref": "C6",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "D": {
+       "ref": "D6",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "E": {
+       "ref": "E6",
+       "tipo": "numero",
+       "bits": "c008000000000000",
+       "texto_excel": "-3"
+      }
+     }
+    },
+    {
+     "fila": 12,
+     "celdas": {
+      "A": {
+       "ref": "A12",
+       "tipo": "numero",
+       "bits": "c048000000000000",
+       "texto_excel": "-48",
+       "formula": "(B5-C5)*(B5-D5)*(B5-E5)"
+      },
+      "E": {
+       "ref": "E12",
+       "tipo": "numero",
+       "bits": "4030000000000000",
+       "texto_excel": "16",
+       "formula": "(C5-B5)*(C5-D5)*(C5-E5)"
+      },
+      "H": {
+       "ref": "H12",
+       "tipo": "numero",
+       "bits": "c030000000000000",
+       "texto_excel": "-16",
+       "formula": "(D5-B5)*(D5-C5)*(D5-E5)"
+      },
+      "L": {
+       "ref": "L12",
+       "tipo": "numero",
+       "bits": "4048000000000000",
+       "texto_excel": "48",
+       "formula": "(E5-B5)*(E5-C5)*(E5-D5)"
+      }
+     }
+    },
+    {
+     "fila": 15,
+     "celdas": {
+      "B": {
+       "ref": "B15",
+       "tipo": "numero",
+       "bits": "3fa5555555555555",
+       "texto_excel": "4.1666666666666664E-2",
+       "formula": "B6/A12"
+      }
+     }
+    },
+    {
+     "fila": 16,
+     "celdas": {
+      "B": {
+       "ref": "B16",
+       "tipo": "numero",
+       "bits": "3fb0000000000000",
+       "texto_excel": "6.25E-2",
+       "formula": "C6/E12"
+      }
+     }
+    },
+    {
+     "fila": 17,
+     "celdas": {
+      "B": {
+       "ref": "B17",
+       "tipo": "numero",
+       "bits": "bfc0000000000000",
+       "texto_excel": "-0.125",
+       "formula": "D6/H12"
+      }
+     }
+    },
+    {
+     "fila": 18,
+     "celdas": {
+      "B": {
+       "ref": "B18",
+       "tipo": "numero",
+       "bits": "bfb0000000000000",
+       "texto_excel": "-6.25E-2",
+       "formula": "E6/L12"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "diferencias divididas",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [
+    {
+     "rango": "C15",
+     "nota": "Evalúa mal el polinomio de Newton (antidiagonal, sin término constante, un factor de más); lo correcto es P(1,5) = 4,3675325.",
+     "celdas_marcadas": 1
+    }
+   ],
+   "notas": [],
+   "textos_omitidos": 8,
+   "filas": [
+    {
+     "fila": 2,
+     "celdas": {
+      "F": {
+       "ref": "F2",
+       "tipo": "numero",
+       "bits": "0000000000000000",
+       "texto_excel": "0"
+      },
+      "G": {
+       "ref": "G2",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      }
+     }
+    },
+    {
+     "fila": 3,
+     "celdas": {
+      "F": {
+       "ref": "F3",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "G": {
+       "ref": "G3",
+       "tipo": "numero",
+       "bits": "4005bf0995aaf790",
+       "texto_excel": "2.71828"
+      }
+     }
+    },
+    {
+     "fila": 4,
+     "celdas": {
+      "F": {
+       "ref": "F4",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "G": {
+       "ref": "G4",
+       "tipo": "numero",
+       "bits": "401d8e65bea0ba1f",
+       "texto_excel": "7.3890599999999997"
+      }
+     }
+    },
+    {
+     "fila": 5,
+     "celdas": {
+      "F": {
+       "ref": "F5",
+       "tipo": "numero",
+       "bits": "4008000000000000",
+       "texto_excel": "3"
+      },
+      "G": {
+       "ref": "G5",
+       "tipo": "numero",
+       "bits": "403415e5f30e7ff6",
+       "texto_excel": "20.085540000000002"
+      }
+     }
+    },
+    {
+     "fila": 9,
+     "celdas": {
+      "B": {
+       "ref": "B9",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "C": {
+       "ref": "C9",
+       "tipo": "numero",
+       "bits": "3ffb7e132b55ef20",
+       "texto_excel": "1.71828",
+       "formula": "(B10-B9)/(F3-F2)"
+      },
+      "D": {
+       "ref": "D9",
+       "tipo": "numero",
+       "bits": "3ff79eb851eb851e",
+       "texto_excel": "1.4762499999999998",
+       "formula": "(C10-C9)/(F4-F2)"
+      },
+      "E": {
+       "ref": "E9",
+       "tipo": "numero",
+       "bits": "3feb0e9bebcb066c",
+       "texto_excel": "0.84553333333333347",
+       "formula": "(D10-D9)/(F5-F2)"
+      }
+     }
+    },
+    {
+     "fila": 10,
+     "celdas": {
+      "B": {
+       "ref": "B10",
+       "tipo": "numero",
+       "bits": "4005bf0995aaf790",
+       "texto_excel": "2.71828"
+      },
+      "C": {
+       "ref": "C10",
+       "tipo": "numero",
+       "bits": "4012aee0f3cb3e57",
+       "texto_excel": "4.6707799999999997",
+       "formula": "(B11-B10)/(F4-F3)"
+      },
+      "D": {
+       "ref": "D10",
+       "tipo": "numero",
+       "bits": "40100d288ce703b0",
+       "texto_excel": "4.0128500000000003",
+       "formula": "(C11-C10)/(F5-F3)"
+      }
+     }
+    },
+    {
+     "fila": 11,
+     "celdas": {
+      "B": {
+       "ref": "B11",
+       "tipo": "numero",
+       "bits": "401d8e65bea0ba1f",
+       "texto_excel": "7.3890599999999997"
+      },
+      "C": {
+       "ref": "C11",
+       "tipo": "numero",
+       "bits": "4029649906cca2dc",
+       "texto_excel": "12.696480000000001",
+       "formula": "(B12-B11)/(F5-F4)"
+      }
+     }
+    },
+    {
+     "fila": 12,
+     "celdas": {
+      "B": {
+       "ref": "B12",
+       "tipo": "numero",
+       "bits": "403415e5f30e7ff6",
+       "texto_excel": "20.085540000000002"
+      }
+     }
+    },
+    {
+     "fila": 15,
+     "celdas": {
+      "C": {
+       "ref": "C15",
+       "tipo": "numero",
+       "bits": "4025a13721d53cde",
+       "texto_excel": "10.81487375",
+       "formula": "E9*(B16-F2)+D10*(B16-F2)*(B16-F3)+C11*(B16-F2)*(B16-F3)*(B16-F4)+B12*(B16-F2)*(B16-F3)*(B16-F4)*(B16-F5)",
+       "excluida": "Evalúa mal el polinomio de Newton (antidiagonal, sin término constante, un factor de más); lo correcto es P(1,5) = 4,3675325."
+      },
+      "E": {
+       "ref": "E15",
+       "tipo": "numero",
+       "bits": "4011ed3fe64fc541",
+       "texto_excel": "4.4816890703380645",
+       "formula": "EXP(B16)"
+      }
+     }
+    },
+    {
+     "fila": 16,
+     "celdas": {
+      "B": {
+       "ref": "B16",
+       "tipo": "numero",
+       "bits": "3ff8000000000000",
+       "texto_excel": "1.5"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Hoja3",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [],
+   "notas": [],
+   "textos_omitidos": 0,
+   "filas": []
+  },
+  {
+   "nombre": "Hoja4",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [],
+   "notas": [],
+   "textos_omitidos": 0,
+   "filas": []
+  }
+ ]
+}

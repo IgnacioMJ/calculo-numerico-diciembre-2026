@@ -1,0 +1,7 @@
+# Finales de línea fijos: LF en todo el repositorio, también en Windows,
+# para que el contenedor Linux y la PC lean exactamente los mismos bytes.
+* text=auto eol=lf
+
+# Archivos binarios: git no los toca.
+*.png binary
+*.wasm binary

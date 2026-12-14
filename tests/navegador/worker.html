@@ -1,0 +1,34 @@
+<!doctype html>
+<!--
+  worker.html — Página de la prueba del worker propio.
+  Arranca el motor como lo hace el sitio (js/motor.js: Pyodide directo en un
+  worker, sin PyScript) y corre, según la dirección:
+    ?prueba=casos|paridad|completa|limite|mediciones|tablas
+     &cantidad=100000&escala=1&rendimiento=1&pedidos=2&por_paso=1000000&tope_pasos=400
+     &lotes=18 (solo con prueba=paridad)
+  Las pruebas de entornos dejan sus informes en window.informes y las
+  mediciones de la página en window.resumenJs (worker.js); "mediciones" deja
+  las suyas en window.mediciones. Playwright los lee
+  (tests/navegador/correr_entornos.mjs).
+  Se sirve bajo un prefijo (/repositorio/pruebas/), como el sitio en GitHub
+  Pages, así que todas las rutas son relativas. Nunca va a _site/.
+-->
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <!-- La misma política que index.html (ver el comentario de allá). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba del worker</title>
+  <script type="module" src="./worker.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Prueba del worker</h1>
+    <!-- Estado de la prueba; Playwright espera el atributo data-listo. -->
+    <p id="estado" aria-live="polite">Cargando el motor…</p>
+    <!-- Lugar de las tablas de la prueba "tablas". -->
+    <div id="tabla"></div>
+  </main>
+</body>
+</html>

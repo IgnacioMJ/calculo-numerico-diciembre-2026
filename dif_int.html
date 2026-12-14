@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!--
+  dif_int.html — Página de "Diferenciación e integración numérica".
+  Qué tiene: la explicación (situación de Sistemas, método y decisión), el
+  formulario de datos y parámetros, el resultado destacado, el gráfico paso a
+  paso y la tabla de iteraciones. La lógica es la común de js/unidad.js (que
+  lee data-operacion del body); el cálculo lo hace el motor en Python
+  (py/ui/unidad_dif_int.py). Los elementos con data-metodos se ven solo con
+  esos métodos elegidos.
+-->
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <!-- La misma política que index.html (la controla tests/test_sitio.py). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diferenciación e integración numérica — Simulador de Métodos Numéricos</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/unidades.css">
+  <!-- La exacta va en el campo de la derivada que se calcula: f'(x) con las
+       fórmulas de la derivada primera, f''(x) con la de la derivada segunda.
+       js/unidad.js muestra los campos según el método (data-metodos); estas
+       dos reglas, según la fórmula elegida en la derivada en un punto. -->
+  <style>
+    .unidad-dif_int:has(#campo-metodo option[value^="punto_"]:checked):has(#campo-formula option[value="segunda"]:checked) .solo-primera,
+    .unidad-dif_int:not(:has(#campo-formula option[value="segunda"]:checked)) .solo-segunda {
+      display: none;
+    }
+  </style>
+  <script src="js/mathjax-config.js"></script>
+  <script defer src="js/vendor/mathjax/tex-chtml.js"></script>
+  <script type="module" src="js/unidad.js"></script>
+</head>
+<body class="unidad-dif_int" data-operacion="dif_int">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header>
+    <p class="marca">Simulador de Métodos Numéricos</p>
+  </header>
+  <nav aria-label="Secciones">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="enl.html">Ecuaciones no lineales</a></li>
+      <li><a href="sel.html">Sistemas lineales</a></li>
+      <li><a href="interpolacion.html">Interpolación</a></li>
+      <li><a href="dif_int.html" aria-current="page">Derivadas e integrales</a></li>
+      <li><a href="edo.html">EDO</a></li>
+    </ul>
+  </nav>
+  <main id="contenido" tabindex="-1">
+    <div class="unidad-encabezado">
+      <h1>Diferenciación e integración numérica</h1>
+      <p class="unidad-problema"><span class="rotulo">Problema.</span> <em>Tasa desde un contador y volumen transferido.</em> La tasa de una copia de respaldo desde el contador de bytes del servidor (derivada), y el volumen que transfiere cada noche desde su velocidad (integral).</p>
+      <p class="unidad-metodos"><span class="rotulo">Métodos.</span> Fórmulas de 2, 3 y 5 puntos y de orden superior (la derivada segunda) para la derivada; las fórmulas cerradas del trapecio (n = 1) y de Simpson 1/3 (n = 2), simples o compuestas, para la integral.</p>
+    </div>
+
+    <section class="explicacion" aria-label="Explicación">
+      <div>
+        <h2>La situación</h2>
+        <p>Cada noche, en la ventana de copias de 02:00 a 04:00, el servidor de archivos manda su copia de respaldo a la nube por un enlace de 100 Mbit/s (12,5 MB/s); sin límite, la copia termina a las 03:00. La placa de red del servidor lleva un contador acumulado de lo que envió, en MB, y el monitoreo lo lee cada 5 minutos (\({h = 300}\) s): su <strong>derivada</strong> es la tasa de transferencia, en MB/s. El programa de copias registra su velocidad (MB/s): su <strong>integral</strong> es el volumen transferido, que cuenta para el cupo mensual del plan. Son datos de ejemplo, no mediciones de un sistema real.</p>
+      </div>
+      <div>
+        <h2>El método</h2>
+        <div data-metodos="posicion">
+          <p><strong>Derivada en cada fila.</strong> Cada fila usa una de las fórmulas de abajo según su posición, con el paso \(h\) de la tabla, que tiene que ser constante:</p>
+          <ul>
+            <li>Con 2 puntos: todas las filas menos la última usan la progresiva (\({h &gt; 0}\)), y la última, la regresiva (\({h &lt; 0}\)), como en el ejercicio 1 del TP6 (pp. 6 y 7). No hay centrada de 2 puntos: la que usa \(f(x_0 - h)\) y \(f(x_0 + h)\) es la centrada de 3 puntos (p. 18).</li>
+            <li>Con 3 puntos: la primera fila usa la no centrada con \({h &gt; 0}\); la última, la no centrada con \({h &lt; 0}\) (p. 17), y las del medio, la centrada.</li>
+            <li>Con 5 puntos: las dos primeras filas usan la no centrada con \({h &gt; 0}\); las dos últimas, la no centrada con \({h &lt; 0}\) (p. 20), y las del medio, la centrada.</li>
+          </ul>
+        </div>
+        <div data-metodos="punto_tabla punto_funcion">
+          <p><strong>Derivada en un punto.</strong> Se aplica la fórmula que elijas en \(x_0\), con tu \(h\). Con \({h &lt; 0}\), la de 2 puntos y las no centradas usan los valores anteriores a \(x_0\): dan la regresiva (pp. 7, 17 y 20).</p>
+          <p data-metodos="punto_tabla">Cada \({x_0 + jh}\) se busca en la tabla con una tolerancia relativa a \(h\): si un valor no está en la tabla, la página no lo inventa.</p>
+        </div>
+        <div data-metodos="posicion punto_tabla punto_funcion">
+          <p>Las fórmulas, con su término de error (diapositivas de Diferenciación):</p>
+          <ul>
+            <li><strong>De 2 puntos</strong> (pp. 6 y 7), progresiva si \({h &gt; 0}\) y regresiva si \({h &lt; 0}\):<br>\(f'(x_0) = \dfrac{f(x_0 + h) - f(x_0)}{h} - \dfrac{h}{2} f''(\xi)\)</li>
+            <li><strong>No centrada de 3 puntos</strong> (p. 18), con \(\xi_0\) entre \(x_0\) y \({x_0 + 2h}\):<br>\(f'(x_0) = \dfrac{1}{2h}[-3f(x_0) + {4f(x_0 + h)} - {f(x_0 + 2h)}] + \dfrac{h^2}{3} f^{(3)}(\xi_0)\)</li>
+            <li><strong>Centrada de 3 puntos</strong> (p. 18), con \(\xi_1\) entre \({x_0 - h}\) y \({x_0 + h}\):<br>\(f'(x_0) = \dfrac{1}{2h}[{f(x_0 + h)} - {f(x_0 - h)}] - \dfrac{h^2}{6} f^{(3)}(\xi_1)\)</li>
+            <li><strong>Centrada de 5 puntos</strong> (p. 19), con \(\xi\) entre \({x_0 - 2h}\) y \({x_0 + 2h}\):<br>\(f'(x_0) = \dfrac{1}{12h}[{f(x_0 - 2h)} - {8f(x_0 - h)} + {8f(x_0 + h)} - {f(x_0 + 2h)}] + \dfrac{h^4}{30} f^{(5)}(\xi)\)</li>
+            <li><strong>No centrada de 5 puntos</strong> (p. 20), con \(\xi\) entre \(x_0\) y \({x_0 + 4h}\):<br>\(f'(x_0) = \dfrac{1}{12h}[-25f(x_0) + {48f(x_0 + h)} - {36f(x_0 + 2h)} + {16f(x_0 + 3h)} - {3f(x_0 + 4h)}] + \dfrac{h^4}{5} f^{(5)}(\xi)\)</li>
+            <li data-metodos="punto_tabla punto_funcion"><strong>Derivada segunda</strong> (p. 24), la fórmula de una derivada de orden superior (p. 21), con \(\xi\) entre \({x_0 - h}\) y \({x_0 + h}\):<br>\(f''(x_0) = \dfrac{1}{h^2}[{f(x_0 - h)} - 2f(x_0) + {f(x_0 + h)}] - \dfrac{h^2}{12} f^{(4)}(\xi)\)</li>
+          </ul>
+          <p data-metodos="punto_tabla punto_funcion">Achicar \(h\) reduce el error de truncamiento, pero hace crecer el de redondeo. En la centrada de 3 puntos, con \({h &gt; 0}\), el error total queda acotado por \(\dfrac{\varepsilon}{h} + \dfrac{h^2}{6}M\), con \(\varepsilon\) la cota del error de redondeo de cada valor de \(f\) y \(M\) la de \(|f^{(3)}|\) (pp. 25 a 28). Por eso reducir \(h\) no siempre mejora la aproximación (p. 31).</p>
+        </div>
+        <div data-metodos="trapecio_tabla trapecio_funcion">
+          <p><strong>Trapecio compuesto</strong> (diapositivas de Integración, p. 29), con \({h = (b - a)/n}\) y \({x_j = a + jh}\):</p>
+          <p>\(\displaystyle\int_a^b f(x)\,dx = \frac{h}{2}\Big[f(a) + 2\sum_{j=1}^{n-1} f(x_j) + f(b)\Big] - \frac{b-a}{12}h^2 f''(\mu)\)</p>
+          <p>Con \({n = 1}\) es la <strong>regla del trapecio</strong>: en las diapositivas, la fórmula cerrada con n = 1 (Integración, pp. 9 y 22), con \({x_0 = a}\), \({x_1 = b}\) y \({h = b - a}\):</p>
+          <p>\(\displaystyle\int_a^b f(x)\,dx = \frac{h}{2}[{f(x_0)} + {f(x_1)}] - \frac{h^3}{12} f''(\xi)\)</p>
+        </div>
+        <div data-metodos="simpson_tabla simpson_funcion">
+          <p><strong>Simpson 1/3 compuesto</strong> (diapositivas de Integración, p. 29), con \(n\) par, \({h = (b - a)/n}\) y \({x_j = a + jh}\):</p>
+          <p>\(\displaystyle\int_a^b f(x)\,dx = \frac{h}{3}\Big[f(a) + 2\sum_{j=1}^{(n/2)-1} f(x_{2j}) + 4\sum_{j=1}^{n/2} f(x_{2j-1}) + f(b)\Big] - \frac{b-a}{180}h^4 f^{(4)}(\mu)\)</p>
+          <p>Con \({n = 2}\) es la <strong>regla de Simpson</strong> (o Simpson 1/3): en las diapositivas, la fórmula cerrada con n = 2 (Integración, pp. 13 y 22), con \({x_0 = a}\), \({x_1 = a + h}\), \({x_2 = b}\) y \({h = (b - a)/2}\):</p>
+          <p>\(\displaystyle\int_a^b f(x)\,dx = \frac{h}{3}[{f(x_0)} + {4f(x_1)} + {f(x_2)}] - \frac{h^5}{90} f^{(4)}(\xi)\)</p>
+        </div>
+        <div data-metodos="tramos">
+          <p><strong>Trapecio por tramos</strong>, para lecturas con pasos distintos. No está en las diapositivas: es la regla del trapecio (Integración, p. 22) aplicada en cada tramo \([x_i, x_{i+1}]\), con \({h_i = x_{i+1} - x_i}\), y sumada de izquierda a derecha:</p>
+          <p>\(\displaystyle\int_{x_i}^{x_{i+1}} f(x)\,dx = \frac{h_i}{2}[{f(x_i)} + {f(x_{i+1})}] - \frac{h_i^3}{12} f''(\xi_i)\)</p>
+        </div>
+      </div>
+      <div class="recuadro">
+        <h2>Qué se decide</h2>
+        <p>Con la tasa: a partir de qué lectura la copia llega al 80 % del enlace (10 MB/s), para limitarla en el programa de copias (por ejemplo, a 8 MB/s: así termina cerca de las 03:14, dentro de la ventana). Un contador no baja: si la tasa da negativa, o sale de lecturas de los dos lados de un reinicio, no es posible, y con esas lecturas no se decide.</p>
+        <p>Con el volumen: los MB de la copia de una noche, por 30 noches, contra el cupo mensual del plan (1 TB). Si llega al 80 % del cupo, conviene pasar a copias incrementales o al plan siguiente.</p>
+        <p data-metodos="posicion punto_tabla punto_funcion">Los monitores calculan la tasa con las dos últimas lecturas, que es la regresiva de 2 puntos: probá la derivada en un punto con la fórmula de 2 puntos, \({x_0 = 1500}\) y \({h = -300}\): da 9,83 MB/s, todavía debajo de 10. La centrada de 5 puntos da 10,10 (la exacta del ejemplo es 10,097): la regresiva va atrasada.</p>
+      </div>
+    </section>
+
+    <div class="disposicion">
+      <section class="panel" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos">Datos</h2>
+        <form id="datos" class="formulario-unidad" novalidate>
+        <div class="campo-unidad">
+          <label for="campo-metodo">Método</label>
+          <select id="campo-metodo" name="metodo">
+            <optgroup label="Derivación">
+              <option value="posicion">Derivada en cada fila de la tabla</option>
+              <option value="punto_tabla">Derivada en un punto, desde la tabla</option>
+              <option value="punto_funcion">Derivada en un punto, desde una función</option>
+            </optgroup>
+            <optgroup label="Integración (fórmulas cerradas)">
+              <option value="trapecio_tabla">Trapecio: n = 1 o compuesto, tabla</option>
+              <option value="simpson_tabla">Simpson 1/3: n = 2 o compuesto, tabla</option>
+              <option value="trapecio_funcion">Trapecio: n = 1 o compuesto, función</option>
+              <option value="simpson_funcion">Simpson 1/3: n = 2 o compuesto, función</option>
+              <option value="tramos">Trapecio por tramos (pasos distintos)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="campo-unidad">
+          <label for="campo-separador">Separador decimal</label>
+          <select id="campo-separador" name="separador">
+            <option value=",">Coma (1,5)</option>
+            <option value=".">Punto (1.5)</option>
+          </select>
+        </div>
+        <div class="campo-unidad" data-metodos="posicion punto_tabla">
+          <label for="campo-x">x: tiempo desde las 02:00 (s)</label>
+          <textarea id="campo-x" name="x" spellcheck="false" autocomplete="off">0 300 600 900 1200 1500 1800 2100 2400 2700 3000 3300 3600</textarea>
+          <p class="ayuda">Los valores separados por espacios, punto y coma o renglones.</p>
+        </div>
+        <div class="campo-unidad" data-metodos="posicion punto_tabla">
+          <label for="campo-y">f(x): contador de la placa de red (MB)</label>
+          <textarea id="campo-y" name="y" spellcheck="false" autocomplete="off">5130482,117 5131185,219 5132910,121 5135254,776 5137975,330 5140923,878 5144010,712 5147181,420 5150403,000 5153655,436 5156926,587 5160209,090 5163498,477</textarea>
+        </div>
+        <div class="campo-unidad" data-metodos="punto_funcion">
+          <label for="campo-f">f(x)</label>
+          <input id="campo-f" name="f" type="text" value="5130482,117 + 11*(x - 600*(1 - exp(-x/600)))" spellcheck="false" autocomplete="off">
+          <p class="ayuda">El contador modelado, en MB; x en segundos. Funciones: sen, cos, exp, ln, raiz…</p>
+        </div>
+        <div class="campo-unidad" data-metodos="posicion">
+          <label for="campo-puntos">Fórmula</label>
+          <select id="campo-puntos" name="puntos">
+            <option value="2">2 puntos</option>
+            <option value="3">3 puntos</option>
+            <option value="5" selected>5 puntos</option>
+          </select>
+        </div>
+        <div class="campo-unidad" data-metodos="punto_tabla punto_funcion">
+          <label for="campo-formula">Fórmula</label>
+          <select id="campo-formula" name="formula">
+            <option value="2">2 puntos (progresiva; regresiva con h &lt; 0)</option>
+            <option value="3-no-centrada">3 puntos, no centrada</option>
+            <option value="3-centrada">3 puntos, centrada</option>
+            <option value="5-no-centrada">5 puntos, no centrada</option>
+            <option value="5-centrada" selected>5 puntos, centrada</option>
+            <option value="segunda">Derivada segunda (orden superior)</option>
+          </select>
+        </div>
+        <div class="fila-de-campos" data-metodos="punto_tabla punto_funcion">
+          <div class="campo-unidad">
+            <label for="campo-x0">x₀</label>
+            <input id="campo-x0" name="x0" type="text" value="1500" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo-unidad">
+            <label for="campo-h">h</label>
+            <input id="campo-h" name="h" type="text" value="300" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+        <div class="campo-unidad solo-primera" data-metodos="posicion punto_tabla punto_funcion">
+          <label for="campo-exacta">Derivada exacta, f'(x) (opcional)</label>
+          <input id="campo-exacta" name="exacta" type="text" value="11*(1 - exp(-x/600))" spellcheck="false" autocomplete="off">
+          <p class="ayuda">f'(x), para ver el error. La del ejemplo vale solo con los datos del ejemplo. En blanco, sin error.</p>
+        </div>
+        <div class="campo-unidad solo-segunda" data-metodos="punto_tabla punto_funcion">
+          <label for="campo-exacta_segunda">Derivada segunda exacta, f''(x) (opcional)</label>
+          <input id="campo-exacta_segunda" name="exacta_segunda" type="text" value="11/600*exp(-x/600)" spellcheck="false" autocomplete="off">
+          <p class="ayuda">f''(x), para ver el error de la derivada segunda. La del ejemplo vale solo con los datos del ejemplo. En blanco, sin error.</p>
+        </div>
+        <div class="campo-unidad" data-metodos="posicion punto_tabla punto_funcion">
+          <label for="campo-cota_m">M, cota de la derivada del término de error (opcional)</label>
+          <input id="campo-cota_m" name="cota_m" type="text" value="" inputmode="decimal" autocomplete="off">
+          <p class="ayuda">Una cota de |f''| con 2 puntos, de |f⁽³⁾| con 3, de |f⁽⁵⁾| con 5 o de |f⁽⁴⁾| con la derivada segunda: da la cota del error de truncamiento (por ejemplo, M|h|/2 con 2 puntos). En blanco, sin cota.</p>
+        </div>
+        <div class="fila-de-campos" data-metodos="posicion punto_tabla">
+          <div class="campo-unidad">
+            <label for="campo-contador">¿f es un contador acumulado?</label>
+            <select id="campo-contador" name="contador">
+              <option value="si">Sí: avisar si baja</option>
+              <option value="no">No</option>
+            </select>
+            <p class="ayuda">Solo revisa los datos (un contador no baja): no cambia la fórmula.</p>
+          </div>
+          <div class="campo-unidad" data-metodos="posicion">
+            <label for="campo-umbral">Umbral de la tasa, en MB/s (opcional)</label>
+            <input id="campo-umbral" name="umbral" type="text" value="10" inputmode="decimal" autocomplete="off">
+            <p class="ayuda">Solo para la decisión: no cambia la derivada.</p>
+          </div>
+        </div>
+        <div class="campo-unidad" data-metodos="trapecio_tabla simpson_tabla tramos">
+          <label for="campo-xi">x: tiempo desde las 02:00 (s)</label>
+          <textarea id="campo-xi" name="xi" spellcheck="false" autocomplete="off">0 300 600 900 1200 1500 1800 2100 2400 2700 3000 3300 3600</textarea>
+          <p class="ayuda">Los valores separados por espacios, punto y coma o renglones.</p>
+        </div>
+        <div class="campo-unidad" data-metodos="trapecio_tabla simpson_tabla tramos">
+          <label for="campo-yi">f(x): velocidad de la copia (MB/s)</label>
+          <textarea id="campo-yi" name="yi" spellcheck="false" autocomplete="off">0,000 4,328 6,953 8,546 9,511 10,097 10,452 10,668 10,799 10,878 10,926 10,955 10,973</textarea>
+        </div>
+        <div class="campo-unidad" data-metodos="trapecio_funcion simpson_funcion">
+          <label for="campo-fi">f(x)</label>
+          <input id="campo-fi" name="fi" type="text" value="11*(1 - exp(-x/600))" spellcheck="false" autocomplete="off">
+          <p class="ayuda">La velocidad modelada, en MB/s; x en segundos.</p>
+        </div>
+        <div class="fila-de-campos" data-metodos="trapecio_funcion simpson_funcion">
+          <div class="campo-unidad">
+            <label for="campo-a">a</label>
+            <input id="campo-a" name="a" type="text" value="0" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo-unidad">
+            <label for="campo-b">b</label>
+            <input id="campo-b" name="b" type="text" value="3600" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+        <div class="campo-unidad" data-metodos="trapecio_funcion simpson_funcion">
+          <label for="campo-n">n (subintervalos)</label>
+          <input id="campo-n" name="n" type="text" value="12" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="campo-unidad" data-metodos="trapecio_tabla simpson_tabla trapecio_funcion simpson_funcion tramos">
+          <label for="campo-exacto">Integral exacta (opcional)</label>
+          <input id="campo-exacto" name="exacto" type="text" value="11*(3600 - 600*(1 - exp(-6)))" spellcheck="false" autocomplete="off">
+          <p class="ayuda">Un número (puede ser una cuenta, sin x), para ver el error. La del ejemplo vale solo con los datos del ejemplo (la tabla, o la función con a = 0 y b = 3600). En blanco, sin error.</p>
+        </div>
+        <div class="botonera">
+          <button type="submit" id="boton-calcular" class="boton-principal">Calcular</button>
+          <button type="reset">Volver al ejemplo</button>
+        </div>
+        </form>
+      </section>
+
+      <div>
+        <!-- Estado del motor y del cálculo en curso (avance y cancelar). -->
+        <div id="ocupado" class="ocupado" hidden>
+          <p id="ocupado-texto"></p>
+          <progress id="avance" aria-labelledby="ocupado-texto"></progress>
+          <button type="button" id="boton-cancelar">Cancelar</button>
+        </div>
+        <p id="estado" role="status" aria-live="polite"></p>
+        <ul id="problemas" class="problemas" hidden></ul>
+
+        <div id="resultados" hidden>
+          <section id="destacado" class="destacado" aria-label="Resultado" hidden></section>
+          <p id="decision" class="decision" hidden></p>
+          <section class="panel" aria-labelledby="titulo-grafico">
+            <h2 id="titulo-grafico">Gráfico paso a paso</h2>
+            <div id="grafico"></div>
+            <div id="controles" class="controles" hidden>
+              <button type="button" id="paso-inicio">⏮ Inicio</button>
+              <button type="button" id="paso-anterior">◀ Anterior</button>
+              <button type="button" id="paso-reproducir">Reproducir</button>
+              <button type="button" id="paso-siguiente">Siguiente ▶</button>
+              <button type="button" id="paso-final">Final ⏭</button>
+            </div>
+            <p id="paso-texto" class="paso-texto"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <section aria-labelledby="titulo-tabla">
+      <h2 id="titulo-tabla">Tabla</h2>
+      <div class="tabla-iteraciones" tabindex="0" role="region" aria-labelledby="titulo-tabla">
+        <table id="tabla"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Hecho con Pyodide. Todo se calcula en tu navegador, en doble precisión, sin redondear los valores intermedios: el redondeo es solo para mostrar.</p>
+  </footer>
+</body>
+</html>

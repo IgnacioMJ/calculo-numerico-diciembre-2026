@@ -1,0 +1,906 @@
+{
+ "descripcion": "Valores de referencia de la planilla \"diferencias_divididas\", extraídos por herramientas/extraer_referencias.py. Números en hexadecimal (patrón de 64 bits); rótulos de corte normalizados a SIGO/FIN; sin otros textos.",
+ "alias": "diferencias_divididas",
+ "hojas": [
+  {
+   "nombre": "Lagrange",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [],
+   "notas": [],
+   "textos_omitidos": 14,
+   "filas": [
+    {
+     "fila": 1,
+     "celdas": {
+      "H": {
+       "ref": "H1",
+       "tipo": "numero",
+       "bits": "4008000000000000",
+       "texto_excel": "3"
+      }
+     }
+    },
+    {
+     "fila": 2,
+     "celdas": {
+      "A": {
+       "ref": "A2",
+       "tipo": "numero",
+       "bits": "0000000000000000",
+       "texto_excel": "0"
+      },
+      "B": {
+       "ref": "B2",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "C": {
+       "ref": "C2",
+       "tipo": "numero",
+       "bits": "3fe0000000000000",
+       "texto_excel": "0.5",
+       "formula": "1/B2"
+      },
+      "D": {
+       "ref": "D2",
+       "tipo": "numero",
+       "bits": "bfe0000000000000",
+       "texto_excel": "-0.5",
+       "formula": "(($H$1-B3)*($H$1-B4))/((B2-B3)*(B2-B4))"
+      },
+      "E": {
+       "ref": "E2",
+       "tipo": "numero",
+       "bits": "bfd0000000000000",
+       "texto_excel": "-0.25",
+       "formula": "C2*D2"
+      }
+     }
+    },
+    {
+     "fila": 3,
+     "celdas": {
+      "A": {
+       "ref": "A3",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "B": {
+       "ref": "B3",
+       "tipo": "numero",
+       "bits": "4004000000000000",
+       "texto_excel": "2.5"
+      },
+      "C": {
+       "ref": "C3",
+       "tipo": "numero",
+       "bits": "3fd999999999999a",
+       "texto_excel": "0.4",
+       "formula": "1/B3"
+      },
+      "D": {
+       "ref": "D3",
+       "tipo": "numero",
+       "bits": "3ff5555555555555",
+       "texto_excel": "1.3333333333333333",
+       "formula": "(($H$1-B2)*($H$1-B4))/((B3-B2)*(B3-B4))"
+      },
+      "E": {
+       "ref": "E3",
+       "tipo": "numero",
+       "bits": "3fe1111111111111",
+       "texto_excel": "0.53333333333333333",
+       "formula": "C3*D3"
+      },
+      "H": {
+       "ref": "H3",
+       "tipo": "numero",
+       "bits": "3fd4cccccccccccd",
+       "texto_excel": "0.32500000000000001",
+       "formula": "E2+E3+E4"
+      }
+     }
+    },
+    {
+     "fila": 4,
+     "celdas": {
+      "A": {
+       "ref": "A4",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "B": {
+       "ref": "B4",
+       "tipo": "numero",
+       "bits": "4010000000000000",
+       "texto_excel": "4"
+      },
+      "C": {
+       "ref": "C4",
+       "tipo": "numero",
+       "bits": "3fd0000000000000",
+       "texto_excel": "0.25",
+       "formula": "1/B4"
+      },
+      "D": {
+       "ref": "D4",
+       "tipo": "numero",
+       "bits": "3fc5555555555555",
+       "texto_excel": "0.16666666666666666",
+       "formula": "(($H$1-B2)*($H$1-B3))/((B4-B2)*(B4-B3))"
+      },
+      "E": {
+       "ref": "E4",
+       "tipo": "numero",
+       "bits": "3fa5555555555555",
+       "texto_excel": "4.1666666666666664E-2",
+       "formula": "C4*D4"
+      }
+     }
+    },
+    {
+     "fila": 7,
+     "celdas": {
+      "H": {
+       "ref": "H7",
+       "tipo": "numero",
+       "bits": "3ff07ae147ae147b",
+       "texto_excel": "1.03"
+      }
+     }
+    },
+    {
+     "fila": 8,
+     "celdas": {
+      "A": {
+       "ref": "A8",
+       "tipo": "numero",
+       "bits": "0000000000000000",
+       "texto_excel": "0"
+      },
+      "B": {
+       "ref": "B8",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "C": {
+       "ref": "C8",
+       "tipo": "numero",
+       "bits": "4005bf0a8b14576a",
+       "texto_excel": "2.7182818284590455",
+       "formula": "3*B8*EXP(B8)-2*EXP(B8)"
+      },
+      "D": {
+       "ref": "D8",
+       "tipo": "numero",
+       "bits": "3fcd41d41d41d41e",
+       "texto_excel": "0.22857142857142859",
+       "formula": "(($H$7-B9)*($H$7-B10))/((B8-B9)*(B8-B10))"
+      },
+      "E": {
+       "ref": "E8",
+       "tipo": "numero",
+       "bits": "3fe3e1ddc0fca7b2",
+       "texto_excel": "0.62132156079063905",
+       "formula": "C8*D8"
+      }
+     }
+    },
+    {
+     "fila": 9,
+     "celdas": {
+      "A": {
+       "ref": "A9",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "B": {
+       "ref": "B9",
+       "tipo": "numero",
+       "bits": "3ff0cccccccccccd",
+       "texto_excel": "1.05"
+      },
+      "C": {
+       "ref": "C9",
+       "tipo": "numero",
+       "bits": "400a4a57048e3956",
+       "texto_excel": "3.2862987857726393",
+       "formula": "3*B9*EXP(B9)-2*EXP(B9)"
+      },
+      "D": {
+       "ref": "D9",
+       "tipo": "numero",
+       "bits": "3ff3333333333333",
+       "texto_excel": "1.2",
+       "formula": "(($H$7-B10)*($H$7-B8))/((B9-B10)*(B9-B8))"
+      },
+      "E": {
+       "ref": "E9",
+       "tipo": "numero",
+       "bits": "400f8c686bddde67",
+       "texto_excel": "3.9435585429271671",
+       "formula": "C9*D9"
+      },
+      "H": {
+       "ref": "H9",
+       "tipo": "numero",
+       "bits": "40086ca43737fa48",
+       "texto_excel": "3.0530475915868784",
+       "formula": "E8+E9+E10"
+      }
+     }
+    },
+    {
+     "fila": 10,
+     "celdas": {
+      "A": {
+       "ref": "A10",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "B": {
+       "ref": "B10",
+       "tipo": "numero",
+       "bits": "3ff11eb851eb851f",
+       "texto_excel": "1.07"
+      },
+      "C": {
+       "ref": "C10",
+       "tipo": "numero",
+       "bits": "400c388b2b6bcb72",
+       "texto_excel": "3.5276091949721655",
+       "formula": "3*B10*EXP(B10)-2*EXP(B10)"
+      },
+      "D": {
+       "ref": "D10",
+       "tipo": "numero",
+       "bits": "bfdb6db6db6db6da",
+       "texto_excel": "-0.42857142857142849",
+       "formula": "(($H$7-B8)*($H$7-B9))/((B10-B8)*(B10-B9))"
+      },
+      "E": {
+       "ref": "E10",
+       "tipo": "numero",
+       "bits": "bff8307749ca1c17",
+       "texto_excel": "-1.5118325121309277",
+       "formula": "C10*D10"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Ejemplo 1",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [],
+   "notas": [],
+   "textos_omitidos": 1,
+   "filas": [
+    {
+     "fila": 3,
+     "celdas": {
+      "H": {
+       "ref": "H3",
+       "tipo": "numero",
+       "bits": "0000000000000000",
+       "texto_excel": "0"
+      },
+      "I": {
+       "ref": "I3",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "J": {
+       "ref": "J3",
+       "tipo": "numero",
+       "bits": "3fe0000000000000",
+       "texto_excel": "0.5",
+       "formula": "1/I3"
+      },
+      "K": {
+       "ref": "K3",
+       "tipo": "numero",
+       "bits": "bfc9999999999998",
+       "texto_excel": "-0.19999999999999996",
+       "formula": "(J4-J3)/(I4-I3)"
+      },
+      "L": {
+       "ref": "L3",
+       "tipo": "numero",
+       "bits": "3fa9999999999995",
+       "texto_excel": "4.9999999999999968E-2",
+       "formula": "(K4-K3)/(I5-I3)"
+      }
+     }
+    },
+    {
+     "fila": 4,
+     "celdas": {
+      "H": {
+       "ref": "H4",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "I": {
+       "ref": "I4",
+       "tipo": "numero",
+       "bits": "4004000000000000",
+       "texto_excel": "2.5"
+      },
+      "J": {
+       "ref": "J4",
+       "tipo": "numero",
+       "bits": "3fd999999999999a",
+       "texto_excel": "0.4",
+       "formula": "1/I4"
+      },
+      "K": {
+       "ref": "K4",
+       "tipo": "numero",
+       "bits": "bfb999999999999b",
+       "texto_excel": "-0.10000000000000002",
+       "formula": "(J5-J4)/(I5-I4)"
+      }
+     }
+    },
+    {
+     "fila": 5,
+     "celdas": {
+      "H": {
+       "ref": "H5",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "I": {
+       "ref": "I5",
+       "tipo": "numero",
+       "bits": "4010000000000000",
+       "texto_excel": "4"
+      },
+      "J": {
+       "ref": "J5",
+       "tipo": "numero",
+       "bits": "3fd0000000000000",
+       "texto_excel": "0.25",
+       "formula": "1/I5"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Ejemplo 2",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [],
+   "notas": [],
+   "textos_omitidos": 1,
+   "filas": [
+    {
+     "fila": 3,
+     "celdas": {
+      "H": {
+       "ref": "H3",
+       "tipo": "numero",
+       "bits": "0000000000000000",
+       "texto_excel": "0"
+      },
+      "I": {
+       "ref": "I3",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "J": {
+       "ref": "J3",
+       "tipo": "numero",
+       "bits": "3fe0000000000000",
+       "texto_excel": "0.5",
+       "formula": "1/I3"
+      },
+      "K": {
+       "ref": "K3",
+       "tipo": "numero",
+       "bits": "bfc9999999999998",
+       "texto_excel": "-0.19999999999999996",
+       "formula": "(J4-J3)/(I4-I3)"
+      },
+      "L": {
+       "ref": "L3",
+       "tipo": "numero",
+       "bits": "3fa9999999999995",
+       "texto_excel": "4.9999999999999968E-2",
+       "formula": "(K4-K3)/(I5-I3)"
+      },
+      "M": {
+       "ref": "M3",
+       "tipo": "numero",
+       "bits": "bf847ae147ae1473",
+       "texto_excel": "-9.9999999999999863E-3",
+       "formula": "(L4-L3)/(I6-I3)"
+      }
+     }
+    },
+    {
+     "fila": 4,
+     "celdas": {
+      "H": {
+       "ref": "H4",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "I": {
+       "ref": "I4",
+       "tipo": "numero",
+       "bits": "4004000000000000",
+       "texto_excel": "2.5"
+      },
+      "J": {
+       "ref": "J4",
+       "tipo": "numero",
+       "bits": "3fd999999999999a",
+       "texto_excel": "0.4",
+       "formula": "1/I4"
+      },
+      "K": {
+       "ref": "K4",
+       "tipo": "numero",
+       "bits": "bfb999999999999b",
+       "texto_excel": "-0.10000000000000002",
+       "formula": "(J5-J4)/(I5-I4)"
+      },
+      "L": {
+       "ref": "L4",
+       "tipo": "numero",
+       "bits": "3f947ae147ae147e",
+       "texto_excel": "2.0000000000000011E-2",
+       "formula": "(K5-K4)/(I6-I4)"
+      }
+     }
+    },
+    {
+     "fila": 5,
+     "celdas": {
+      "H": {
+       "ref": "H5",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "I": {
+       "ref": "I5",
+       "tipo": "numero",
+       "bits": "4010000000000000",
+       "texto_excel": "4"
+      },
+      "J": {
+       "ref": "J5",
+       "tipo": "numero",
+       "bits": "3fd0000000000000",
+       "texto_excel": "0.25",
+       "formula": "1/I5"
+      },
+      "K": {
+       "ref": "K5",
+       "tipo": "numero",
+       "bits": "bfa9999999999998",
+       "texto_excel": "-4.9999999999999989E-2",
+       "formula": "(J6-J5)/(I6-I5)"
+      }
+     }
+    },
+    {
+     "fila": 6,
+     "celdas": {
+      "H": {
+       "ref": "H6",
+       "tipo": "numero",
+       "bits": "4008000000000000",
+       "texto_excel": "3"
+      },
+      "I": {
+       "ref": "I6",
+       "tipo": "numero",
+       "bits": "4014000000000000",
+       "texto_excel": "5"
+      },
+      "J": {
+       "ref": "J6",
+       "tipo": "numero",
+       "bits": "3fc999999999999a",
+       "texto_excel": "0.2",
+       "formula": "1/I6"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Minimos Cuadrados",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [],
+   "notas": [],
+   "textos_omitidos": 2,
+   "filas": [
+    {
+     "fila": 3,
+     "celdas": {
+      "B": {
+       "ref": "B3",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "C": {
+       "ref": "C3",
+       "tipo": "numero",
+       "bits": "3ff4cccccccccccd",
+       "texto_excel": "1.3"
+      }
+     }
+    },
+    {
+     "fila": 4,
+     "celdas": {
+      "B": {
+       "ref": "B4",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "C": {
+       "ref": "C4",
+       "tipo": "numero",
+       "bits": "400c000000000000",
+       "texto_excel": "3.5"
+      }
+     }
+    },
+    {
+     "fila": 5,
+     "celdas": {
+      "B": {
+       "ref": "B5",
+       "tipo": "numero",
+       "bits": "4008000000000000",
+       "texto_excel": "3"
+      },
+      "C": {
+       "ref": "C5",
+       "tipo": "numero",
+       "bits": "4010cccccccccccd",
+       "texto_excel": "4.2"
+      }
+     }
+    },
+    {
+     "fila": 6,
+     "celdas": {
+      "B": {
+       "ref": "B6",
+       "tipo": "numero",
+       "bits": "4010000000000000",
+       "texto_excel": "4"
+      },
+      "C": {
+       "ref": "C6",
+       "tipo": "numero",
+       "bits": "4014000000000000",
+       "texto_excel": "5"
+      }
+     }
+    },
+    {
+     "fila": 7,
+     "celdas": {
+      "B": {
+       "ref": "B7",
+       "tipo": "numero",
+       "bits": "4014000000000000",
+       "texto_excel": "5"
+      },
+      "C": {
+       "ref": "C7",
+       "tipo": "numero",
+       "bits": "401c000000000000",
+       "texto_excel": "7"
+      }
+     }
+    },
+    {
+     "fila": 8,
+     "celdas": {
+      "B": {
+       "ref": "B8",
+       "tipo": "numero",
+       "bits": "4018000000000000",
+       "texto_excel": "6"
+      },
+      "C": {
+       "ref": "C8",
+       "tipo": "numero",
+       "bits": "402199999999999a",
+       "texto_excel": "8.8000000000000007"
+      }
+     }
+    },
+    {
+     "fila": 9,
+     "celdas": {
+      "B": {
+       "ref": "B9",
+       "tipo": "numero",
+       "bits": "401c000000000000",
+       "texto_excel": "7"
+      },
+      "C": {
+       "ref": "C9",
+       "tipo": "numero",
+       "bits": "4024333333333333",
+       "texto_excel": "10.1"
+      }
+     }
+    },
+    {
+     "fila": 10,
+     "celdas": {
+      "B": {
+       "ref": "B10",
+       "tipo": "numero",
+       "bits": "4020000000000000",
+       "texto_excel": "8"
+      },
+      "C": {
+       "ref": "C10",
+       "tipo": "numero",
+       "bits": "4029000000000000",
+       "texto_excel": "12.5"
+      }
+     }
+    },
+    {
+     "fila": 11,
+     "celdas": {
+      "B": {
+       "ref": "B11",
+       "tipo": "numero",
+       "bits": "4022000000000000",
+       "texto_excel": "9"
+      },
+      "C": {
+       "ref": "C11",
+       "tipo": "numero",
+       "bits": "402a000000000000",
+       "texto_excel": "13"
+      }
+     }
+    },
+    {
+     "fila": 12,
+     "celdas": {
+      "B": {
+       "ref": "B12",
+       "tipo": "numero",
+       "bits": "4024000000000000",
+       "texto_excel": "10"
+      },
+      "C": {
+       "ref": "C12",
+       "tipo": "numero",
+       "bits": "402f333333333333",
+       "texto_excel": "15.6"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Hoja1",
+   "corte": {
+    "relacion": null,
+    "por_celda": {},
+    "rotulos_sin_criterio": []
+   },
+   "excluidas": [],
+   "notas": [],
+   "textos_omitidos": 2,
+   "filas": [
+    {
+     "fila": 2,
+     "celdas": {
+      "A": {
+       "ref": "A2",
+       "tipo": "numero",
+       "bits": "3ff0000000000000",
+       "texto_excel": "1"
+      },
+      "B": {
+       "ref": "B2",
+       "tipo": "numero",
+       "bits": "3ff4cccccccccccd",
+       "texto_excel": "1.3"
+      }
+     }
+    },
+    {
+     "fila": 3,
+     "celdas": {
+      "A": {
+       "ref": "A3",
+       "tipo": "numero",
+       "bits": "4000000000000000",
+       "texto_excel": "2"
+      },
+      "B": {
+       "ref": "B3",
+       "tipo": "numero",
+       "bits": "400c000000000000",
+       "texto_excel": "3.5"
+      }
+     }
+    },
+    {
+     "fila": 4,
+     "celdas": {
+      "A": {
+       "ref": "A4",
+       "tipo": "numero",
+       "bits": "4008000000000000",
+       "texto_excel": "3"
+      },
+      "B": {
+       "ref": "B4",
+       "tipo": "numero",
+       "bits": "4010cccccccccccd",
+       "texto_excel": "4.2"
+      }
+     }
+    },
+    {
+     "fila": 5,
+     "celdas": {
+      "A": {
+       "ref": "A5",
+       "tipo": "numero",
+       "bits": "4010000000000000",
+       "texto_excel": "4"
+      },
+      "B": {
+       "ref": "B5",
+       "tipo": "numero",
+       "bits": "4014000000000000",
+       "texto_excel": "5"
+      }
+     }
+    },
+    {
+     "fila": 6,
+     "celdas": {
+      "A": {
+       "ref": "A6",
+       "tipo": "numero",
+       "bits": "4014000000000000",
+       "texto_excel": "5"
+      },
+      "B": {
+       "ref": "B6",
+       "tipo": "numero",
+       "bits": "401c000000000000",
+       "texto_excel": "7"
+      }
+     }
+    },
+    {
+     "fila": 7,
+     "celdas": {
+      "A": {
+       "ref": "A7",
+       "tipo": "numero",
+       "bits": "4018000000000000",
+       "texto_excel": "6"
+      },
+      "B": {
+       "ref": "B7",
+       "tipo": "numero",
+       "bits": "402199999999999a",
+       "texto_excel": "8.8000000000000007"
+      }
+     }
+    },
+    {
+     "fila": 8,
+     "celdas": {
+      "A": {
+       "ref": "A8",
+       "tipo": "numero",
+       "bits": "401c000000000000",
+       "texto_excel": "7"
+      },
+      "B": {
+       "ref": "B8",
+       "tipo": "numero",
+       "bits": "4024333333333333",
+       "texto_excel": "10.1"
+      }
+     }
+    },
+    {
+     "fila": 9,
+     "celdas": {
+      "A": {
+       "ref": "A9",
+       "tipo": "numero",
+       "bits": "4020000000000000",
+       "texto_excel": "8"
+      },
+      "B": {
+       "ref": "B9",
+       "tipo": "numero",
+       "bits": "4029000000000000",
+       "texto_excel": "12.5"
+      }
+     }
+    },
+    {
+     "fila": 10,
+     "celdas": {
+      "A": {
+       "ref": "A10",
+       "tipo": "numero",
+       "bits": "4022000000000000",
+       "texto_excel": "9"
+      },
+      "B": {
+       "ref": "B10",
+       "tipo": "numero",
+       "bits": "402a000000000000",
+       "texto_excel": "13"
+      }
+     }
+    },
+    {
+     "fila": 11,
+     "celdas": {
+      "A": {
+       "ref": "A11",
+       "tipo": "numero",
+       "bits": "4024000000000000",
+       "texto_excel": "10"
+      },
+      "B": {
+       "ref": "B11",
+       "tipo": "numero",
+       "bits": "402f333333333333",
+       "texto_excel": "15.6"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

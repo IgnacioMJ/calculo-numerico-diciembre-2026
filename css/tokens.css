@@ -1,0 +1,190 @@
+/* tokens.css — Tokens de diseño accesibles (WCAG 2.2 AA).
+ *
+ * Qué define: los colores de la página (un informe técnico: papel claro y
+ * tinta oscura) y los de las pantallas oscuras donde van los gráficos y la
+ * tabla de iteraciones, la paleta Okabe-Ito de los gráficos con el uso
+ * permitido de cada color, las fuentes, los espaciados, el tamaño mínimo de
+ * los controles y la duración de las transiciones.
+ *
+ * Dos ámbitos de color, siempre los mismos (el sitio no cambia con la
+ * preferencia de tema del sistema):
+ *   - el papel (:root): texto, formularios y explicaciones;
+ *   - las pantallas (.pantalla, .grafico y .tabla-iteraciones): fondo
+ *     oscuro, con los colores del antiguo tema oscuro. Cada token vuelve a
+ *     definirse adentro, así que todo lo que hay en una pantalla (ejes,
+ *     series, rótulos, bordes y foco) toma los valores de la pantalla.
+ *
+ * Reglas (las controla tests/test_tokens.py, que recalcula cada contraste
+ * con la fórmula de WCAG 2.2 a partir de este archivo):
+ *   - texto, enlaces y mensajes: al menos 4,5:1 contra el fondo y la
+ *     superficie (1.4.3), y en el papel también contra el fondo de los
+ *     campos;
+ *   - foco y bordes de controles: al menos 3:1 (1.4.11) contra los mismos
+ *     fondos;
+ *   - los gráficos se dibujan solo en pantallas, sobre su --color-fondo, y
+ *     las series con uso "linea" llegan a 3:1 contra él;
+ *   - series con uso "relleno": solo como relleno con el borde de
+ *     --grafico-borde-relleno, nunca como línea, texto ni control;
+ *   - nunca el color solo (1.4.1): las series cambian también de marcador
+ *     y de tipo de línea (lo dibuja js/graficos-svg.js).
+ * Contraste sobre blanco (verificado):
+ * amarillo 1,32; naranja 2,25; celeste 2,31; púrpura rojizo 3,06; verde
+ * azulado 3,42; bermellón 3,87; azul 5,19; negro 21. Sobre la pantalla
+ * (#121212) la tabla cambia: el azul da 3,61 (no sirve para texto) y el
+ * negro 1,12 (no sirve), así que esa serie pasa a gris claro. Sobre el
+ * papel el púrpura rojizo da 2,76: por eso ningún gráfico va sobre el papel.
+ */
+
+/* ---------------------------------------------------------------------
+ * El papel (toda la página)
+ * ------------------------------------------------------------------- */
+:root {
+  /* Papel (no blanco puro), superficie de los recuadros y fondo de los
+   * campos de los formularios, un poco más claro que el papel. */
+  --color-fondo: #f6f3eb;
+  --color-superficie: #ebe6da;
+  --color-campo: #fcfbf7;
+  /* Tinta (15,5:1 sobre el papel) y tinta suave (6,99:1). */
+  --color-texto: #1d1b18;
+  --color-texto-suave: #57524a;
+  /* Enlaces y foco: azul tinta (7,61:1 sobre el papel). */
+  --color-enlace: #1c4d8c;
+  --color-foco: #1c4d8c;
+  /* Bordes de campos y botones (1.4.11): 4,77:1 sobre el papel. */
+  --color-borde: #716b60;
+  /* Filetes: las líneas finas que separan secciones. Son decorativas (la
+   * estructura la dan los títulos), así que no necesitan 3:1. */
+  --color-filete: #c8c0ae;
+  /* Mensajes de error y de éxito como texto. */
+  --color-error: #a03000;
+  --color-exito: #2d6a34;
+
+  /* Paleta Okabe-Ito. En el papel no se dibuja con ella: la heredan las
+   * pantallas (abajo) y --acento de cada unidad (css/unidades.css). */
+  --serie-1: #0072b2;          /* azul */
+  --serie-1-uso: linea;
+  --serie-2: #d55e00;          /* bermellón */
+  --serie-2-uso: linea;
+  --serie-3: #009e73;          /* verde azulado */
+  --serie-3-uso: linea;
+  --serie-4: #cc79a7;          /* púrpura rojizo */
+  --serie-4-uso: linea;
+  --serie-5: #000000;          /* negro */
+  --serie-5-uso: linea;
+  --serie-6: #e69f00;          /* naranja: solo relleno con borde */
+  --serie-6-uso: relleno;
+  --serie-7: #56b4e9;          /* celeste: solo relleno con borde */
+  --serie-7-uso: relleno;
+  --serie-8: #f0e442;          /* amarillo: solo relleno con borde */
+  --serie-8-uso: relleno;
+  --grafico-borde-relleno: #1a1a1a;
+  --grafico-eje: #5c5c5c;
+
+  /* Espaciados (múltiplos de 4 px) y tamaño mínimo de controles (2.5.8). */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 1rem;
+  --espacio-4: 1.5rem;
+  --espacio-5: 2rem;
+  --control-minimo: 24px;
+  /* Grosor del indicador de foco (2.4.13 recomienda al menos 2 px). */
+  --foco-grosor: 3px;
+
+  /* Tipografía del sistema (no se descarga ninguna fuente: todo pedido a
+   * otro servidor lo bloquean las pruebas). Títulos y texto con serifa,
+   * como un informe (en Windows, Cambria; en macOS, Iowan Old Style o
+   * Charter); la interfaz de los controles y de las pantallas, sin serifa;
+   * los datos y los números, monoespaciados. */
+  --fuente-titulos: "Iowan Old Style", Charter, "Bitstream Charter", Cambria, Georgia, serif;
+  --fuente-texto: "Iowan Old Style", Charter, "Bitstream Charter", Cambria, Georgia, serif;
+  --fuente-interfaz: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fuente-numeros: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  /* Duración de las transiciones (0 con movimiento reducido, abajo). */
+  --duracion-transicion: 200ms;
+
+  /* Le dice al navegador que la página es clara (barras, controles nativos). */
+  color-scheme: light;
+}
+
+/* ---------------------------------------------------------------------
+ * Las pantallas: los gráficos y la tabla de iteraciones, en paneles
+ * oscuros como pantallas de monitoreo. Son los colores del antiguo tema
+ * oscuro, sin cambios.
+ * ------------------------------------------------------------------- */
+.pantalla,
+.grafico,
+.tabla-iteraciones {
+  --color-fondo: #121212;
+  --color-superficie: #1e1e1e;
+  --color-texto: #e8e8e8;
+  --color-texto-suave: #a8a8a8;
+  /* En la pantalla el azul da 3,61:1: los enlaces y el foco van en celeste. */
+  --color-enlace: #56b4e9;
+  --color-foco: #56b4e9;
+  --color-borde: #8c8c8c;
+  /* El bermellón da 4,84:1 sobre #121212 pero 4,31:1 sobre la superficie
+   * #1e1e1e: para texto de error se usa un naranja más claro (6,07:1 sobre
+   * la superficie). El verde azulado da 5,48:1 y 4,9:1: alcanza. */
+  --color-error: #ef7d33;
+  --color-exito: #009e73;
+  /* En la pantalla todas las series pueden ser línea salvo el negro
+   * (1,12:1), que pasa a gris claro. */
+  --serie-1: #0072b2;
+  --serie-1-uso: linea;
+  --serie-2: #d55e00;
+  --serie-2-uso: linea;
+  --serie-3: #009e73;
+  --serie-3-uso: linea;
+  --serie-4: #cc79a7;
+  --serie-4-uso: linea;
+  --serie-5: #e8e8e8;
+  --serie-5-uso: linea;
+  --serie-6: #e69f00;
+  --serie-6-uso: linea;
+  --serie-7: #56b4e9;
+  --serie-7-uso: linea;
+  --serie-8: #f0e442;
+  --serie-8-uso: linea;
+  --grafico-borde-relleno: #e8e8e8;
+  --grafico-eje: #a8a8a8;
+  /* Barras de desplazamiento y controles nativos oscuros adentro. */
+  color-scheme: dark;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-interfaz);
+}
+
+/* ---------------------------------------------------------------------
+ * Alto contraste de Windows (forced-colors): se usan los colores del
+ * sistema, para que el modo del usuario mande.
+ * ------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  :root,
+  .pantalla,
+  .grafico,
+  .tabla-iteraciones {
+    --color-fondo: Canvas;
+    --color-superficie: Canvas;
+    --color-campo: Canvas;
+    --color-texto: CanvasText;
+    --color-texto-suave: CanvasText;
+    --color-enlace: LinkText;
+    --color-foco: Highlight;
+    --color-borde: CanvasText;
+    --color-filete: CanvasText;
+    --color-error: CanvasText;
+    --color-exito: CanvasText;
+    --grafico-borde-relleno: CanvasText;
+    --grafico-eje: CanvasText;
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Movimiento reducido (2.2.2): transiciones instantáneas.
+ * ------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracion-transicion: 0ms;
+  }
+}

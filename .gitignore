@@ -1,0 +1,49 @@
+# .gitignore del simulador.
+# Lo que se lista acá nunca entra al repositorio: carpetas generadas,
+# dependencias instaladas y, sobre todo, el material del curso y las
+# planillas personales, que no se suben.
+
+# Carpeta que se arma para publicar en GitHub Pages (se genera, no se versiona).
+_site/
+# Sus carpetas hermanas mientras armar_sitio.py pone el sitio nuevo (el
+# armado nuevo y lo viejo que se saca): se borran al terminar, salvo que
+# algo falle.
+_site.nuevo/
+_site.viejo/
+
+# Dependencias de npm (se reinstalan con "npm ci" desde package-lock.json).
+node_modules/
+
+# Entorno virtual de Python para iterar en Windows (no es la corrida que vale).
+.venv/
+
+# Cachés de Python y de pytest.
+__pycache__/
+.pytest_cache/
+
+# Salidas de Playwright.
+test-results/
+playwright-report/
+
+# Navegadores de Playwright para las pruebas locales (Chromium y Firefox,
+# bajados del CDN oficial de Playwright con PLAYWRIGHT_BROWSERS_PATH apuntando
+# acá, para que "npm ci" no los borre y no queden fuera del repositorio).
+.navegadores-playwright/
+
+# Referencia de CPython generada en cada corrida (no se publica ni se versiona).
+resultados_cpython.json
+
+# Material del curso y planillas personales: nunca se suben.
+*.xlsx
+*.pdf
+*.zip
+*.doc
+*.docx
+*.mp4
+
+# Lo basado en los parciales (referencias, ejemplos y casos revisados):
+# queda solo en la PC.
+privado/
+
+# Ojo: no se ignoran "*.sci" ni "*.txt", porque taparían archivos propios
+# del sitio, como requirements.txt; la carpeta del material no se copia acá.

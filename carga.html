@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!--
+  carga.html — Página de carga de datos.
+
+  Qué tiene: el separador decimal de la página y el tipo de datos, las
+  formas de cargar (escribir o pegar en la tabla, el simulador de carga, un
+  CSV, un proyecto .json y los ejemplos), la tabla editable con la revisión
+  de sus celdas, y la exportación (CSV común, CSV para Excel y
+  proyecto .json) y el guardado en este navegador. Las unidades todavía no
+  leen esta tabla: la página sirve para preparar, revisar y exportar datos,
+  y lo dice al principio. La lógica está en
+  js/carga.js y js/tabla-editable.js; todo lo numérico lo hace el motor en
+  Python (js/motor.js), y los textos con números llegan armados desde ahí.
+  La estructura accesible es la de index.html: lang="es-AR",
+  enlace para saltar al contenido, regiones, títulos en orden y mensajes de
+  estado con aria-live.
+
+  No está enlazada: el menú de las siete páginas (también el de esta) no
+  la nombra y la portada no la menciona. Se entra solo con
+  su dirección; se sigue armando en _site/ y la prueban carga.mjs y axe.
+-->
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <!-- La misma política que index.html (la controla tests/test_sitio.py). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carga de datos — Simulador de Métodos Numéricos</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <script type="module" src="js/carga.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header>
+    <p class="marca">Simulador de Métodos Numéricos</p>
+  </header>
+
+  <nav aria-label="Secciones">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="enl.html">Ecuaciones no lineales</a></li>
+      <li><a href="sel.html">Sistemas lineales</a></li>
+      <li><a href="interpolacion.html">Interpolación</a></li>
+      <li><a href="dif_int.html">Derivadas e integrales</a></li>
+      <li><a href="edo.html">EDO</a></li>
+    </ul>
+  </nav>
+
+  <main id="contenido" tabindex="-1">
+    <h1>Carga de datos</h1>
+    <p>Escribí o pegá tus datos en la tabla, generá una serie con el simulador de carga o abrí un archivo. El sitio revisa cada celda y te dice qué corregir: nada se completa ni se corrige solo.</p>
+    <!-- Lo que hace y lo que no hace esta página: las unidades no leen la
+         tabla. Lo de copiar una columna está medido en
+         Chromium y Firefox: desde esta tabla no se puede (cada celda es un
+         campo aparte), y desde una planilla sí (un valor por renglón). Un
+         renglón vacío entre valores (una celda vacía) es un error en la
+         unidad (vista.Formulario.lista). -->
+    <p><strong>Para qué sirve.</strong> Esta página sirve para preparar, revisar y exportar datos: las unidades todavía no leen esta tabla. Para usar una columna en una unidad, bajá el CSV para Excel (en «Exportar y guardar»), abrilo en Excel u otra planilla, copiá la columna y pegala en el campo x o y de la unidad, que acepta un valor por renglón. Si la columna tiene celdas vacías, la unidad marca esos renglones y no calcula: borrá esas filas en la planilla (en x y en y) antes de copiar. Elegí en la unidad el mismo separador decimal que en la planilla y, antes de copiar, dale a la columna el formato científico con 14 decimales para no perder cifras. Desde la tabla de esta página no se puede copiar una columna sola: al seleccionar varias celdas se copian también los números de fila y las otras columnas.</p>
+
+    <!-- Estado del motor y del pedido en curso: avance, cancelar y las
+         preguntas de silencio o de arranque lento. -->
+    <div id="ocupado" class="ocupado" hidden>
+      <p id="ocupado-texto"></p>
+      <progress id="avance" aria-labelledby="ocupado-texto"></progress>
+      <button type="button" id="boton-cancelar">Cancelar</button>
+    </div>
+    <div id="pregunta" class="pregunta" role="alert" hidden>
+      <p id="pregunta-texto"></p>
+      <button type="button" id="boton-seguir">Seguir esperando</button>
+      <button type="button" id="boton-cortar"></button>
+    </div>
+    <p id="estado" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="titulo-empezar">
+      <h2 id="titulo-empezar">Antes de empezar</h2>
+      <fieldset>
+        <legend>Separador decimal de la página</legend>
+        <label class="opcion"><input type="radio" name="separador" value="." checked> Punto (1.5)</label>
+        <label class="opcion"><input type="radio" name="separador" value=","> Coma (1,5)</label>
+        <p class="ayuda">Vale para escribir en las celdas y en los campos, y para mostrar los valores. Si lo cambiás después, lo que ya escribiste pasa al separador nuevo sin cambiar ningún valor.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Tipo de datos</legend>
+        <label class="opcion"><input type="radio" name="tipo" value="serie temporal" checked> Serie temporal (t y los valores medidos en cada t)</label>
+        <label class="opcion"><input type="radio" name="tipo" value="tabla x-y"> Tabla x-y (por ejemplo, la latencia con cada cantidad de usuarios)</label>
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="titulo-cargar">
+      <h2 id="titulo-cargar">Cargar datos</h2>
+      <p>Cada opción reemplaza la tabla de abajo. Si la tabla tiene datos, primero te pregunta.</p>
+
+      <details id="seccion-simulador">
+        <summary>Simular una serie (simulador de carga)</summary>
+        <div class="simulador">
+        <form id="form-simulador" novalidate>
+          <p class="ayuda">Los números se escriben con el separador de la página. La serie es t = t₀ + k·Δt, con tendencia + estacionalidad + picos + ruido, en ese orden.</p>
+          <fieldset>
+            <legend>Tiempo</legend>
+            <label class="campo"><span>Cantidad de puntos (de 2 a 10.000)</span><input name="puntos" type="text" inputmode="numeric" autocomplete="off" value="288"></label>
+            <label class="campo"><span>Primer t (t₀)</span><input name="t0" type="text" autocomplete="off" value="0"></label>
+            <label class="campo"><span>Paso (Δt, mayor que 0)</span><input name="paso" type="text" autocomplete="off" value="5"></label>
+            <label class="campo"><span>Unidad de t</span>
+              <select name="unidad_t">
+                <option value="s">segundos (s)</option>
+                <option value="min" selected>minutos (min)</option>
+                <option value="h">horas (h)</option>
+              </select>
+            </label>
+            <label class="campo"><span>Unidad del valor</span><input name="unidad" type="text" autocomplete="off" maxlength="1000" value="req/s"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Tendencia</legend>
+            <label class="campo"><span>Base</span><input name="base" type="text" autocomplete="off" value="100"></label>
+            <label class="campo"><span>Tipo de tendencia</span>
+              <select name="tendencia">
+                <option value="ninguna" selected>ninguna (constante)</option>
+                <option value="lineal">lineal: base + pendiente·(t − t₀)</option>
+                <option value="exponencial">exponencial: base·e^(tasa·(t − t₀))</option>
+              </select>
+            </label>
+            <label class="campo" data-con="lineal"><span>Pendiente (por unidad de t)</span><input name="pendiente" type="text" autocomplete="off" value="0"></label>
+            <label class="campo" data-con="exponencial"><span>Tasa (por unidad de t)</span><input name="tasa" type="text" autocomplete="off" value="0"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Estacionalidad diaria</legend>
+            <label class="casilla"><input name="estacionalidad" type="checkbox" checked> <span>Con una onda senoidal de un día</span></label>
+            <label class="campo"><span>Amplitud (0 o más)</span><input name="amplitud" type="text" autocomplete="off" value="40"></label>
+            <label class="campo"><span>Fase (en unidades de t)</span><input name="fase" type="text" autocomplete="off" value="360"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Ruido gaussiano</legend>
+            <label class="casilla"><input name="ruido" type="checkbox" checked> <span>Con ruido (Box-Muller)</span></label>
+            <label class="campo"><span>Desvío (0 o más)</span><input name="desvio" type="text" autocomplete="off" value="5"></label>
+            <label class="campo"><span>Semilla (entero de 0 a 18446744073709551615)</span><input name="semilla" type="text" inputmode="numeric" autocomplete="off" value="42"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Picos</legend>
+            <p class="ayuda">Un pulso de la altura dada entre inicio e inicio + duración (una caída es una altura negativa).</p>
+            <div id="lista-picos" class="lista-componentes"></div>
+            <button type="button" id="agregar-pico">Agregar un pico</button>
+          </fieldset>
+          <fieldset>
+            <legend>Huecos (mediciones perdidas)</legend>
+            <p class="ayuda">Las celdas con t entre "desde" y "hasta" quedan vacías, para practicar interpolación.</p>
+            <div id="lista-huecos" class="lista-componentes"></div>
+            <button type="button" id="agregar-hueco">Agregar un hueco</button>
+          </fieldset>
+          <fieldset>
+            <legend>Contador acumulado</legend>
+            <label class="casilla"><input name="contador" type="checkbox"> <span>Agregar la columna de un contador acumulado (Cₖ = Cₖ₋₁ + valorₖ₋₁·Δt)</span></label>
+            <div id="lista-reinicios" class="lista-componentes"></div>
+            <button type="button" id="agregar-reinicio">Agregar un reinicio del contador</button>
+          </fieldset>
+          <div id="errores-simulador" class="errores" role="alert"></div>
+          <button type="submit" class="principal">Pasar la serie a la tabla</button>
+        </form>
+        <section class="vista-previa" aria-labelledby="titulo-vista-previa" tabindex="0">
+          <h3 id="titulo-vista-previa">Vista previa</h3>
+          <p class="ayuda">Se actualiza sola al cambiar los parámetros. Con «Pasar la serie a la tabla» la serie queda en la tabla, para trabajar con ella.</p>
+          <div id="vista-simulador" class="vista-graficos"></div>
+          <div id="vista-problemas"></div>
+        </section>
+        </div>
+      </details>
+
+      <details id="seccion-csv">
+        <summary>Importar un CSV</summary>
+        <p class="ayuda">Excel guarda cada número con el formato de su celda, no con todas sus cifras. Para no perder cifras, antes de guardar el CSV dale a las celdas el formato científico con 14 decimales (0.00000000000000E+00). Para volver a abrir exactamente lo mismo, usá el CSV o el proyecto de este sitio.</p>
+        <label class="campo"><span>Archivo CSV</span><input id="archivo-csv" type="file" accept=".csv,text/csv,text/plain"></label>
+        <form id="form-csv" class="confirmacion" novalidate hidden>
+          <p id="csv-resumen"></p>
+          <fieldset>
+            <legend>Separador de campos</legend>
+            <label class="opcion"><input type="radio" name="delimitador" value=";"> Punto y coma (;)</label>
+            <label class="opcion"><input type="radio" name="delimitador" value=","> Coma (,)</label>
+          </fieldset>
+          <fieldset>
+            <legend>Separador decimal del archivo</legend>
+            <label class="opcion"><input type="radio" name="separador_csv" value="."> Punto</label>
+            <label class="opcion"><input type="radio" name="separador_csv" value=","> Coma</label>
+          </fieldset>
+          <label class="casilla"><input type="checkbox" name="encabezado"> <span>La primera fila tiene los nombres de las columnas</span></label>
+          <div class="tabla-contenedor">
+            <table id="csv-muestras" class="muestras">
+              <caption>Algunos campos del archivo, leídos con cada separador decimal</caption>
+              <thead><tr><th scope="col">En el archivo</th><th scope="col">Leído con coma</th><th scope="col">Leído con punto</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <button type="submit" class="principal">Leer el archivo</button>
+          <button type="button" id="csv-cancelar">No leerlo</button>
+        </form>
+      </details>
+
+      <details id="seccion-proyecto">
+        <summary>Abrir un proyecto (.json)</summary>
+        <label class="campo"><span>Archivo del proyecto</span><input id="archivo-proyecto" type="file" accept=".json,application/json"></label>
+        <p><button type="button" id="abrir-guardado">Abrir el proyecto guardado en este navegador</button></p>
+      </details>
+
+      <details id="seccion-ejemplos">
+        <summary>Ejemplos</summary>
+        <ul class="ejemplos">
+          <li><button type="button" data-ejemplo="trafico-web.json">Tráfico web de tres días, con un pico</button></li>
+          <li><button type="button" data-ejemplo="cpu-con-hueco.json">CPU de un servidor, con mediciones perdidas</button></li>
+          <li><button type="button" data-ejemplo="contador-con-reinicio.json">Contador de peticiones que se reinicia</button></li>
+          <li><button type="button" data-ejemplo="serie-fija.json">Serie fija, sin ruido</button></li>
+        </ul>
+      </details>
+
+      <div id="resultado-carga" class="resultado"></div>
+    </section>
+
+    <section aria-labelledby="titulo-tabla">
+      <h2 id="titulo-tabla">Tabla</h2>
+      <div class="botonera">
+        <button type="button" id="agregar-fila">Agregar una fila</button>
+        <button type="button" id="borrar-fila">Borrar la fila</button>
+        <button type="button" id="subir-fila">Subir la fila</button>
+        <button type="button" id="bajar-fila">Bajar la fila</button>
+        <button type="button" id="agregar-columna">Agregar una columna</button>
+        <button type="button" id="tabla-nueva">Tabla nueva</button>
+      </div>
+      <p id="ayuda-tabla" class="ayuda">En la tabla, las flechas, Enter y Tab mueven entre celdas, y Escape sale de la tabla. Los botones de arriba actúan sobre la fila de la celda activa. Al pegar varias celdas desde Excel te pregunto con qué separador decimal están escritas; Excel copia cada número con el formato de su celda, así que conviene darles antes el formato científico con 14 decimales.</p>
+      <div class="tabla-contenedor">
+        <table id="tabla" class="tabla-editable" aria-describedby="ayuda-tabla">
+          <caption>Datos de la tabla</caption>
+        </table>
+      </div>
+      <nav id="paginacion" class="paginacion" aria-label="Páginas de la tabla" hidden></nav>
+      <p class="ayuda">Las celdas simuladas tienen el borde punteado; las importadas, el borde rayado; lo escrito o pegado, el borde común.</p>
+      <!-- Descripciones del origen de cada valor, para los lectores de pantalla. -->
+      <p id="origen-simulado" hidden>Valor simulado.</p>
+      <p id="origen-importado" hidden>Valor importado.</p>
+      <p id="origen-estimado" hidden>Valor estimado por un método.</p>
+      <details>
+        <summary>Nombres, unidades y contadores de las columnas</summary>
+        <div id="panel-columnas" class="panel-columnas"></div>
+      </details>
+    </section>
+
+    <section aria-labelledby="titulo-revision">
+      <h2 id="titulo-revision">Revisión de la tabla</h2>
+      <p id="resumen-revision" role="status"></p>
+      <ul id="lista-problemas" class="problemas"></ul>
+    </section>
+
+    <section aria-labelledby="titulo-guardar">
+      <h2 id="titulo-guardar">Exportar y guardar</h2>
+      <label class="campo ancho"><span>Descripción del proyecto (hasta 1000 caracteres)</span><textarea id="descripcion" maxlength="1000" rows="3"></textarea></label>
+      <div class="botonera">
+        <button type="button" id="guardar-proyecto">Bajar el proyecto (.json)</button>
+        <button type="button" id="guardar-navegador">Guardar en este navegador</button>
+        <button type="button" id="exportar-csv">Bajar el CSV (para volver a abrirlo en el sitio)</button>
+      </div>
+      <p id="aviso-no-entra" class="ayuda" hidden>Esta tabla es demasiado grande para guardarla en este navegador (entran unos 5 MB por sitio), así que al salir no se guarda sola. Bajá el proyecto como archivo .json.</p>
+      <fieldset>
+        <legend>CSV para Excel</legend>
+        <p class="ayuda">Excel lee hasta 15 cifras: este CSV redondea cada valor a 15 cifras. Elegí abajo los separadores de la PC donde lo vas a abrir: si no coinciden, Excel lee mal los números (por ejemplo, como texto o como fechas). En Windows se ven en el Panel de control, en Región › Configuración adicional («Separador de listas» y «Símbolo decimal»); Excel puede usar otro separador decimal si en Archivo › Opciones › Avanzadas está desmarcado «Usar separadores del sistema».</p>
+        <fieldset>
+          <legend>Separador de campos de esa PC</legend>
+          <label class="opcion"><input type="radio" name="delimitador_excel" value=";" checked> Punto y coma (;)</label>
+          <label class="opcion"><input type="radio" name="delimitador_excel" value=","> Coma (,)</label>
+        </fieldset>
+        <fieldset>
+          <legend>Separador decimal de esa PC</legend>
+          <label class="opcion"><input type="radio" name="separador_excel" value="." checked> Punto</label>
+          <label class="opcion"><input type="radio" name="separador_excel" value=","> Coma</label>
+        </fieldset>
+        <button type="button" id="exportar-excel">Bajar el CSV para Excel</button>
+      </fieldset>
+      <div id="resultado-guardar" class="resultado"></div>
+    </section>
+  </main>
+
+  <!-- Confirmación de lo pegado con más de una celda. -->
+  <dialog id="dialogo-pegar" aria-labelledby="titulo-pegar">
+    <form id="form-pegar" method="dialog" novalidate>
+      <h2 id="titulo-pegar">Pegar en la tabla</h2>
+      <p id="pegar-resumen"></p>
+      <p class="ayuda">Se pega tal como llega del portapapeles. Excel copia cada número con el formato de su celda: si ves menos cifras que en tu planilla, dale antes el formato científico con 14 decimales (0.00000000000000E+00).</p>
+      <fieldset>
+        <legend>Separador decimal de lo pegado</legend>
+        <label class="opcion"><input type="radio" name="separador_pegado" value="."> Punto</label>
+        <label class="opcion"><input type="radio" name="separador_pegado" value=","> Coma</label>
+      </fieldset>
+      <label class="casilla"><input type="checkbox" name="encabezado"> <span>La primera fila tiene los nombres de las columnas</span></label>
+      <div class="tabla-contenedor">
+        <table id="pegar-muestras" class="muestras">
+          <caption>Algunos campos pegados, leídos con cada separador decimal</caption>
+          <thead><tr><th scope="col">Pegado</th><th scope="col">Leído con coma</th><th scope="col">Leído con punto</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="pegar-errores" class="errores" role="alert"></p>
+      <button type="submit" class="principal" value="pegar">Pegar</button>
+      <button type="submit" value="cancelar">No pegar</button>
+    </form>
+  </dialog>
+
+  <footer>
+    <p>Hecho con Pyodide. Todo se calcula en tu navegador: los datos no salen de tu PC.</p>
+  </footer>
+</body>
+</html>

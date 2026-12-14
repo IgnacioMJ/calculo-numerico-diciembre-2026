@@ -1,0 +1,17 @@
+{
+  "name": "simulador-metodos-numericos",
+  "private": true,
+  "type": "module",
+  "description": "Simulador de métodos numéricos. Este archivo fija las versiones exactas de Pyodide (Python en el navegador, en un worker propio), de MathJax y su fuente, de Playwright y de axe; se instalan con npm ci --ignore-scripts.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@mathjax/mathjax-newcm-font": "4.1.3",
+    "mathjax": "4.1.3",
+    "pyodide": "314.0.5"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "playwright": "1.65.1",
+    "playwright-core": "1.65.1"
+  }
+}
